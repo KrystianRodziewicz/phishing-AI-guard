@@ -1,6 +1,7 @@
 import './style.css';
 import { analyzeUrl, type AnalysisResult } from '../../lib/url-analyzer';
-import { getActiveTabUrl, isWebPageUrl } from '../../lib/active-tab';
+import { getActiveTab, isWebPageUrl } from '../../lib/active-tab';
+import { getPageInfo, type PageInfo } from '../../lib/page-info';
 
 const app = document.querySelector<HTMLDivElement>('#app');
 
@@ -108,13 +109,50 @@ function renderResult(result: AnalysisResult): void {
   resultPanel.append(note);
 }
 
+function renderPageInfo(info: PageInfo | null): void {
+  const box = document.createElement('div');
+  box.className = 'page-info';
+
+  const heading = document.createElement('h3');
+  heading.textContent = 'Co strona mówi o sobie';
+  box.append(heading);
+
+  if (!info) {
+    const message = document.createElement('p');
+    message.textContent = 'Nie udało się odczytać tej strony.';
+    box.append(message);
+    resultPanel.append(box);
+    return;
+  }
+
+  const title = document.createElement('p');
+  title.textContent = `Tytuł: ${info.title || '(brak tytułu)'}`;
+
+  const siteName = document.createElement('p');
+  siteName.textContent = info.siteName
+    ? `Nazwa firmy: ${info.siteName}`
+    : 'Nazwa firmy: strona jej nie podaje';
+
+  box.append(title, siteName);
+  resultPanel.append(box);
+}
+
+async function showPageInfo(tabId: number): Promise<void> {
+  try {
+    renderPageInfo(await getPageInfo(tabId));
+  } catch {
+    // Some pages (e.g. the Chrome Web Store) do not allow reading them.
+    renderPageInfo(null);
+  }
+}
+
 checkTabButton.addEventListener('click', async () => {
   checkTabButton.disabled = true;
 
   try {
-    const url = await getActiveTabUrl();
+    const tab = await getActiveTab();
 
-    if (!url) {
+    if (!tab) {
       showMessage(
         'Nie udało się odczytać adresu',
         'Przeglądarka nie udostępniła adresu tej karty.',
@@ -122,7 +160,7 @@ checkTabButton.addEventListener('click', async () => {
       return;
     }
 
-    if (!isWebPageUrl(url)) {
+    if (!isWebPageUrl(tab.url)) {
       showMessage(
         'Tej strony nie sprawdzamy',
         'To strona wewnętrzna przeglądarki albo plik z dysku. ' +
@@ -132,8 +170,9 @@ checkTabButton.addEventListener('click', async () => {
     }
 
     // Show the checked address so the user knows what was analyzed.
-    addressInput.value = url;
-    renderResult(analyzeUrl(url));
+    addressInput.value = tab.url;
+    renderResult(analyzeUrl(tab.url));
+    await showPageInfo(tab.id);
   } catch {
     showMessage(
       'Nie udało się odczytać adresu',
