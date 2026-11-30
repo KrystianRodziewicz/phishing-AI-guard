@@ -7,6 +7,8 @@ export default defineConfig({
     description: 'Lokalna analiza stron pod kątem phishingu.',
     // activeTab: access to the current tab's URL only after the user clicks
     // the extension icon. No access to history or other tabs.
-    permissions: ['activeTab'],
+    // scripting: lets us run a small read-only function on that tab
+    // (page title, site name) only when the user asks for a check.
+    permissions: ['activeTab', 'scripting'],
   },
 });

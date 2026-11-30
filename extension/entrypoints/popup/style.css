@@ -107,6 +107,21 @@ li + li {
   margin-top: 10px;
 }
 
+.page-info {
+  margin-top: 14px;
+  padding-top: 10px;
+  border-top: 1px solid #334155;
+}
+
+h3 {
+  margin: 0 0 6px;
+  font-size: 15px;
+}
+
+.page-info p {
+  margin: 4px 0;
+}
+
 .note {
   color: #cbd5e1;
   font-size: 12px;
