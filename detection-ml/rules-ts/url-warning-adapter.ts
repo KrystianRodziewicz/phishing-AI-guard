@@ -9,7 +9,7 @@ type WarningDefinition = Pick<
 
 // Wstępne poziomy ważności do uzgodnienia z zespołem.
 // Nie oznaczają prawdopodobieństwa phishingu.
-const definitions: Record<string, WarningDefinition> = {
+const definitions: Record<Signal["code"], WarningDefinition> = {
   http_address: {
     category: "domain",
     severity: "LOW",
