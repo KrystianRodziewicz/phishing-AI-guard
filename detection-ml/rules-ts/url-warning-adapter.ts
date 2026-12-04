@@ -38,9 +38,7 @@ const definitions: Record<Signal["code"], WarningDefinition> = {
 };
 
 function toWarning(
-  signal: Signal,
-  hostname: string | null,
-  index: number
+signal: Signal, hostname: string | null, index: number,
 ): AnalysisWarning {
   const definition = definitions[signal.code];
 
@@ -51,7 +49,7 @@ function toWarning(
   }
 
   return {
-    id: `url:${signal.code}:${index}`,
+    code: signal.code,
     ...definition,
     explanation: signal.message,
     ...(hostname ? { evidence: hostname } : {})
