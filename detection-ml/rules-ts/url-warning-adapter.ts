@@ -48,11 +48,23 @@ signal: Signal, hostname: string | null, index: number,
     );
   }
 
+  const details: NonNullable<AnalysisWarning["details"]> = {};
+
+  if (hostname) details.hostname = hostname;
+  if (signal.brand) details.brand = signal.brand;
+  if (signal.matched_token) {
+    details.matchedToken = signal.matched_token;
+  }
+  if (signal.typo_type) {
+    details.typoType = signal.typo_type;
+  }
+
   return {
     code: signal.code,
     ...definition,
     explanation: signal.message,
-    ...(hostname ? { evidence: hostname } : {})
+    ...(hostname ? { evidence: hostname } : {}),
+    details
   };
 }
 
