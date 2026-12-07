@@ -152,3 +152,31 @@ test("Wynik usuwa query i fragment z tokenami", () => {
     )
   );
 });
+
+test("Nietypowe bledne wejscia zwracaja kontrolowany blad", async (t) => {
+  const cases = [
+    ["undefined", undefined],
+    ["obiekt", {}],
+    ["tablica", []],
+    ["boolean", true],
+    ["sam protokol", "https://"],
+    ["bledny port", "https://example.com:99999"],
+    ["niezamkniety IPv6", "http://[::1"],
+    ["nowa linia w hoscie", "https://exam\nple.com"],
+    ["za dluga etykieta", `https://${"a".repeat(64)}.example`]
+  ];
+
+  for (const [name, input] of cases) {
+    await t.test(name, () => {
+      const result = analyzeUrlResult(input);
+
+      assert.equal(result.ok, false);
+      assert.equal(typeof result.error, "string");
+      assert.ok(result.error.length > 0);
+      assert.deepEqual(
+        Object.keys(result).sort(),
+        ["error", "ok"]
+      );
+    });
+  }
+});
