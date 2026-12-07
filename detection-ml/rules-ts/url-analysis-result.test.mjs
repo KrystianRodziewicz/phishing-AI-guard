@@ -121,3 +121,34 @@ test("Pelny wynik nie zawiera starego formatu", () => {
     assert.equal(Object.hasOwn(result, field), false);
   }
 });
+
+test("Wynik usuwa query i fragment z tokenami", () => {
+  const cases = [
+    "https://demo.example/reset?token=querySecret",
+    "https://demo.example/reset#token=fragmentSecret",
+    "https://demoUser:demoSecret@demo.example/reset?token=querySecret#token=fragmentSecret"
+  ];
+
+  for (const input of cases) {
+    const result = success(input);
+
+    assert.equal(result.url, "https://demo.example/reset");
+
+    const serialized = JSON.stringify(result);
+    for (const secret of [
+      "demoUser",
+      "demoSecret",
+      "querySecret",
+      "fragmentSecret"
+    ]) {
+      assert.equal(serialized.includes(secret), false);
+    }
+  }
+
+  const withUserinfo = success(cases[2]);
+  assert.ok(
+    withUserinfo.warnings.some(
+      warning => warning.code === "userinfo_in_url"
+    )
+  );
+});

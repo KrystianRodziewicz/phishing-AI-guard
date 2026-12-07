@@ -40,6 +40,8 @@ export function analyzeUrlResult(input: unknown): AnalysisResult {
 
   normalizedUrl.username = "";
   normalizedUrl.password = "";
+  normalizedUrl.search = "";
+  normalizedUrl.hash = "";
 
   let riskLevel: RiskLevel = "LOW";
 
