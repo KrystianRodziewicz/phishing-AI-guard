@@ -5,7 +5,12 @@ export type TypoKind =
   | "insertion";
 
 export interface Signal {
-  code: string;
+  code:
+    | "http_address"
+    | "ip_address_host"
+    | "userinfo_in_url"
+    | "brand_name_outside_official_domain"
+    | "brand_typo_candidate";
   message: string;
   brand?: string;
   matched_token?: string;
