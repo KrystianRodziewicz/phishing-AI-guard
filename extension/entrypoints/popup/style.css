@@ -136,6 +136,11 @@ h3 {
   font-weight: 700;
 }
 
+.risk-none {
+  color: #e2e8f0;
+  background: #475569;
+}
+
 .risk-low {
   color: #bbf7d0;
   background: #14532d;

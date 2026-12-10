@@ -111,12 +111,19 @@ function renderResult(result: AnalysisResult): void {
   resultPanel.replaceChildren();
   resultPanel.hidden = false;
 
+  const hasWarnings = result.warnings.length > 0;
+
+  // No warnings is not the same as safe, so it gets a neutral grey badge.
   const badge = document.createElement('p');
-  badge.className = `risk risk-${result.riskLevel.toLowerCase()}`;
-  badge.textContent = riskLabels[result.riskLevel];
+  badge.className = hasWarnings
+    ? `risk risk-${result.riskLevel.toLowerCase()}`
+    : 'risk risk-none';
+  badge.textContent = hasWarnings
+    ? riskLabels[result.riskLevel]
+    : 'Brak wskazówek';
 
   const heading = document.createElement('h2');
-  heading.textContent = result.warnings.length > 0
+  heading.textContent = hasWarnings
     ? 'Znaleziono wskazówki wymagające sprawdzenia'
     : 'Brak wskazówek z obecnych reguł';
 
@@ -125,7 +132,7 @@ function renderResult(result: AnalysisResult): void {
 
   resultPanel.append(badge, heading, address);
 
-  if (result.warnings.length > 0) {
+  if (hasWarnings) {
     const list = document.createElement('ul');
     list.append(...result.warnings.map(renderWarning));
     resultPanel.append(list);
@@ -134,10 +141,25 @@ function renderResult(result: AnalysisResult): void {
   if (result.riskLevel === 'LOW') {
     const note = document.createElement('p');
     note.className = 'note';
-    note.textContent =
-      'Niskie ryzyko nie potwierdza, że strona jest bezpieczna.';
+    note.textContent = hasWarnings
+      ? 'Niskie ryzyko nie potwierdza, że strona jest bezpieczna.'
+      : 'Brak wskazówek nie potwierdza, że strona jest bezpieczna.';
     resultPanel.append(note);
   }
+}
+
+/** Analyzes the address, shows the result and returns it. */
+function checkAddress(url: string): AnalysisResult {
+  const result = analyzeUrlResult(url);
+
+  // Show the cleaned address (without tokens after ? or #),
+  // so the user knows what was analyzed.
+  if (result.ok) {
+    addressInput.value = result.url;
+  }
+
+  renderResult(result);
+  return result;
 }
 
 function renderPageInfo(info: PageInfo | null): void {
@@ -200,9 +222,7 @@ checkTabButton.addEventListener('click', async () => {
       return;
     }
 
-    // Show the checked address so the user knows what was analyzed.
-    addressInput.value = tab.url;
-    renderResult(analyzeUrlResult(tab.url));
+    checkAddress(tab.url);
     await showPageInfo(tab.id);
   } catch {
     showMessage(
@@ -216,5 +236,5 @@ checkTabButton.addEventListener('click', async () => {
 
 form.addEventListener('submit', (event) => {
   event.preventDefault();
-  renderResult(analyzeUrlResult(addressInput.value));
+  checkAddress(addressInput.value);
 });
