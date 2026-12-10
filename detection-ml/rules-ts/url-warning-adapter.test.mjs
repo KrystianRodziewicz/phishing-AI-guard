@@ -17,7 +17,7 @@ test("Literówka dostaje kategorię brand_mismatch", () => {
   );
 
   const warning = result.warnings.find(
-    item => item.id.startsWith("url:brand_typo_candidate:")
+    item => item.code === "brand_typo_candidate"
   );
 
   assert.ok(warning);
@@ -49,7 +49,7 @@ test("Każda obecna reguła ma mapowanie", () => {
   for (const [url, code, category] of cases) {
     const result = analyzeUrlWarnings(url);
     const warning = result.warnings.find(
-      item => item.id.startsWith(`url:${code}:`)
+      item => item.code === code
     );
 
     assert.ok(warning, code);
@@ -66,7 +66,7 @@ test("Dwie wskazówki mają osobne identyfikatory", () => {
 
   assert.equal(result.warnings.length, 2);
   assert.equal(
-    new Set(result.warnings.map(item => item.id)).size,
+    new Set(result.warnings.map(item => item.code)).size,
     2
   );
 });

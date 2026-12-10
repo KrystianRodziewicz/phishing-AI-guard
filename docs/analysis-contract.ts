@@ -8,12 +8,13 @@ export type WarningCategory =
   | "ml_model";
 
 export interface AnalysisWarning {
-  id: string;
+  code: string;
   category: WarningCategory;
   severity: RiskLevel;
   title: string;
   explanation: string;
   evidence?: string;
+  details?: Record<string, string | number | boolean>;
 }
 
 export interface PageAnalysisInput {
@@ -30,11 +31,18 @@ export interface PageAnalysisInput {
   visibleTextSample: string;
 }
 
-export interface AnalysisResult {
+export interface AnalysisSuccess {
+  ok: true;
   url: string;
   timestamp: string;
   riskLevel: RiskLevel;
-  riskScore: number;
   source: "rules" | "ml" | "rules+ml";
   warnings: AnalysisWarning[];
 }
+
+export interface AnalysisFailure {
+  ok: false;
+  error: string;
+}
+
+export type AnalysisResult = AnalysisSuccess | AnalysisFailure;
