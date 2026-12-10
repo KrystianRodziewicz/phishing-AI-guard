@@ -1,0 +1,184 @@
+[
+  {
+    "name": "Myślnik w nazwie marki",
+    "url": "https://demo-bank.example",
+    "technique": "rozdzielenie nazwy myślnikiem",
+    "expected": "signals_found",
+    "knownGap": true
+  },
+  {
+    "name": "Kropka w nazwie marki",
+    "url": "https://demo.bank.example",
+    "technique": "rozdzielenie nazwy kropką",
+    "expected": "signals_found",
+    "knownGap": true
+  },
+  {
+    "name": "Kropka po każdej literze",
+    "url": "https://d.e.m.o.b.a.n.k.example",
+    "technique": "rozdzielenie nazwy kropkami",
+    "expected": "signals_found",
+    "knownGap": true
+  },
+  {
+    "name": "Dwie cyfry zamiast liter",
+    "url": "https://dem0b4nk.example",
+    "technique": "0 zamiast o i 4 zamiast a",
+    "expected": "signals_found",
+    "knownGap": true
+  },
+  {
+    "name": "Cyfra 3 zamiast e i 0 zamiast o",
+    "url": "https://d3m0bank.example",
+    "technique": "3 zamiast e i 0 zamiast o",
+    "expected": "signals_found",
+    "knownGap": true
+  },
+  {
+    "name": "Litery rn zamiast m",
+    "url": "https://dernobank.example",
+    "technique": "rn wygląda jak m",
+    "expected": "signals_found",
+    "knownGap": true
+  },
+  {
+    "name": "Litery cl zamiast d",
+    "url": "https://clemobank.example",
+    "technique": "cl wygląda jak d",
+    "expected": "signals_found",
+    "knownGap": true
+  },
+  {
+    "name": "Trzy litery cyrylicą",
+    "url": "https://dеmоbаnk.example",
+    "technique": "cyrylickie е, о i а zamiast łacińskich",
+    "expected": "signals_found",
+    "knownGap": true
+  },
+  {
+    "name": "Dwie zamiany sąsiednich liter",
+    "url": "https://dmeobnak.example",
+    "technique": "dwie przestawione pary liter",
+    "expected": "signals_found",
+    "knownGap": true
+  },
+  {
+    "name": "Cyfra i myślnik razem",
+    "url": "https://dem0-bank.example",
+    "technique": "0 zamiast o i myślnik",
+    "expected": "signals_found",
+    "knownGap": true
+  },
+  {
+    "name": "Marka tylko w ścieżce",
+    "url": "https://login-secure.evil.test/demobank/login",
+    "technique": "nazwa marki w ścieżce zamiast w domenie",
+    "expected": "signals_found",
+    "knownGap": true
+  },
+  {
+    "name": "Jedna cyfra zamiast litery",
+    "url": "https://dem0bank.example",
+    "technique": "0 zamiast o",
+    "expected": "signals_found",
+    "knownGap": false
+  },
+  {
+    "name": "Litera c zamiast k",
+    "url": "https://demobanc.example",
+    "technique": "podmiana jednej litery",
+    "expected": "signals_found",
+    "knownGap": false
+  },
+  {
+    "name": "Dodatkowa litera na końcu",
+    "url": "https://demobankk.example",
+    "technique": "dopisana litera",
+    "expected": "signals_found",
+    "knownGap": false
+  },
+  {
+    "name": "Jedna litera cyrylicą",
+    "url": "https://dеmobank.example",
+    "technique": "cyrylickie е, wykryte przez literówkę w punycode",
+    "expected": "signals_found",
+    "knownGap": false
+  },
+  {
+    "name": "Gotowy punycode",
+    "url": "https://xn--dmobank-7gg.example",
+    "technique": "adres od razu w punycode",
+    "expected": "signals_found",
+    "knownGap": false
+  },
+  {
+    "name": "Marka wielkimi literami",
+    "url": "https://DEMOBANK.evil.test",
+    "technique": "wielkie litery",
+    "expected": "signals_found",
+    "knownGap": false
+  },
+  {
+    "name": "Prawdziwa domena przed obcą",
+    "url": "https://demobank.example.evil.test",
+    "technique": "prawdziwa domena jako początek obcej",
+    "expected": "signals_found",
+    "knownGap": false
+  },
+  {
+    "name": "Kropka zakodowana jako %2e",
+    "url": "https://demobank%2eexample.evil.test",
+    "technique": "zakodowana kropka w hoście",
+    "expected": "signals_found",
+    "knownGap": false
+  },
+  {
+    "name": "Prawdziwa domena przed znakiem @",
+    "url": "https://demobank.example@evil.test",
+    "technique": "prawdziwa domena udaje login",
+    "expected": "signals_found",
+    "knownGap": false
+  },
+  {
+    "name": "Adres IP jako jedna liczba",
+    "url": "http://2130706433/",
+    "technique": "adres IP zapisany jako liczba dziesiętna",
+    "expected": "signals_found",
+    "knownGap": false
+  },
+  {
+    "name": "Adres IP szesnastkowo",
+    "url": "http://0x7f.1/",
+    "technique": "adres IP w zapisie szesnastkowym i skróconym",
+    "expected": "signals_found",
+    "knownGap": false
+  },
+  {
+    "name": "Adres IPv6",
+    "url": "http://[::1]/",
+    "technique": "adres IPv6 zamiast nazwy",
+    "expected": "signals_found",
+    "knownGap": false
+  },
+  {
+    "name": "Litery pełnej szerokości to ta sama domena",
+    "url": "https://ｄｅｍｏｂａｎｋ.example",
+    "technique": "przeglądarka zamienia je na zwykłe litery",
+    "expected": "no_signals_found",
+    "knownGap": false
+  },
+  {
+    "name": "Chińska kropka to ta sama domena",
+    "url": "https://demobank。example",
+    "technique": "przeglądarka zamienia 。 na zwykłą kropkę",
+    "expected": "no_signals_found",
+    "knownGap": false
+  },
+  {
+    "name": "Kropka na końcu to ta sama domena",
+    "url": "https://demobank.example.",
+    "technique": "kropka na końcu nazwy domeny",
+    "expected": "no_signals_found",
+    "knownGap": false
+  }
+]

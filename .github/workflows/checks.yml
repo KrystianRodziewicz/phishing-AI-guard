@@ -38,7 +38,7 @@ jobs:
         working-directory: extension
         run: npm run compile
 
-      - name: Run available URL tests
+      - name: Run tests
         shell: bash
         run: |
           shopt -s nullglob
@@ -46,6 +46,7 @@ jobs:
             extension/tests/*.test.mjs
             detection-ml/rules-ts/*.test.mjs
             detection-ml/benchmarks/*.test.mjs
+            security-lab/*/*.test.mjs
           )
 
           if [ "${#tests[@]}" -eq 0 ]; then
@@ -66,6 +67,17 @@ jobs:
           --moduleResolution Bundler
           --allowImportingTsExtensions
           ../detection-ml/rules-ts/*.ts
+
+      - name: Check security lab types
+        working-directory: extension
+        run: >
+          npx tsc --noEmit --strict
+          --noUncheckedIndexedAccess
+          --target ES2022
+          --module ESNext
+          --moduleResolution Bundler
+          --allowImportingTsExtensions
+          ../security-lab/*/*.ts
 
       - name: Build Chrome extension
         working-directory: extension
