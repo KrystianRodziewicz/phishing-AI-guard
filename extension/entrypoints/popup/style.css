@@ -126,3 +126,31 @@ h3 {
   color: #cbd5e1;
   font-size: 12px;
 }
+
+.risk {
+  display: inline-block;
+  margin: 0;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.risk-low {
+  color: #bbf7d0;
+  background: #14532d;
+}
+
+.risk-medium {
+  color: #fde68a;
+  background: #713f12;
+}
+
+.risk-high {
+  color: #fecaca;
+  background: #7f1d1d;
+}
+
+li p {
+  margin: 4px 0 0;
+}

@@ -1,5 +1,10 @@
 import './style.css';
-import { analyzeUrl, type AnalysisResult } from '../../lib/url-analyzer';
+import { analyzeUrlResult } from '../../../detection-ml/rules-ts/url-analysis-result.ts';
+import type {
+  AnalysisResult,
+  AnalysisWarning,
+  RiskLevel,
+} from '../../../docs/analysis-contract.ts';
 import { getActiveTab, isWebPageUrl } from '../../lib/active-tab';
 import { getPageInfo, type PageInfo } from '../../lib/page-info';
 
@@ -68,45 +73,71 @@ function showMessage(title: string, text: string): void {
   resultPanel.hidden = false;
 }
 
+const riskLabels: Record<RiskLevel, string> = {
+  LOW: 'Niskie ryzyko',
+  MEDIUM: 'Średnie ryzyko',
+  HIGH: 'Wysokie ryzyko',
+};
+
+function renderWarning(warning: AnalysisWarning): HTMLLIElement {
+  const item = document.createElement('li');
+
+  const title = document.createElement('strong');
+  title.textContent = warning.title;
+
+  const explanation = document.createElement('p');
+  explanation.textContent = warning.explanation;
+
+  item.append(title, explanation);
+
+  // details is optional, so check it before reading.
+  const brand = warning.details?.brand;
+  if (brand !== undefined) {
+    const detail = document.createElement('p');
+    detail.className = 'note';
+    detail.textContent = `Marka: ${String(brand)}`;
+    item.append(detail);
+  }
+
+  return item;
+}
+
 function renderResult(result: AnalysisResult): void {
-  if (result.status === 'invalid_input') {
-    showMessage(
-      'Nie udało się sprawdzić adresu',
-      result.message ?? 'Niepoprawny adres',
-    );
+  if (!result.ok) {
+    showMessage('Nie udało się sprawdzić adresu', result.error);
     return;
   }
 
   resultPanel.replaceChildren();
   resultPanel.hidden = false;
 
+  const badge = document.createElement('p');
+  badge.className = `risk risk-${result.riskLevel.toLowerCase()}`;
+  badge.textContent = riskLabels[result.riskLevel];
+
   const heading = document.createElement('h2');
-  heading.textContent = result.signals.length > 0
+  heading.textContent = result.warnings.length > 0
     ? 'Znaleziono wskazówki wymagające sprawdzenia'
     : 'Brak wskazówek z obecnych reguł';
 
-  const host = document.createElement('p');
-  host.textContent = `Właściwy host: ${result.hostname}`;
+  const address = document.createElement('p');
+  address.textContent = `Sprawdzony adres: ${result.url}`;
 
-  resultPanel.append(heading, host);
+  resultPanel.append(badge, heading, address);
 
-  if (result.signals.length > 0) {
+  if (result.warnings.length > 0) {
     const list = document.createElement('ul');
-
-    for (const signal of result.signals) {
-      const item = document.createElement('li');
-      item.textContent = signal.message;
-      list.append(item);
-    }
-
+    list.append(...result.warnings.map(renderWarning));
     resultPanel.append(list);
   }
 
-  const note = document.createElement('p');
-  note.className = 'note';
-  note.textContent = result.note;
-
-  resultPanel.append(note);
+  if (result.riskLevel === 'LOW') {
+    const note = document.createElement('p');
+    note.className = 'note';
+    note.textContent =
+      'Niskie ryzyko nie potwierdza, że strona jest bezpieczna.';
+    resultPanel.append(note);
+  }
 }
 
 function renderPageInfo(info: PageInfo | null): void {
@@ -171,7 +202,7 @@ checkTabButton.addEventListener('click', async () => {
 
     // Show the checked address so the user knows what was analyzed.
     addressInput.value = tab.url;
-    renderResult(analyzeUrl(tab.url));
+    renderResult(analyzeUrlResult(tab.url));
     await showPageInfo(tab.id);
   } catch {
     showMessage(
@@ -185,5 +216,5 @@ checkTabButton.addEventListener('click', async () => {
 
 form.addEventListener('submit', (event) => {
   event.preventDefault();
-  renderResult(analyzeUrl(addressInput.value));
+  renderResult(analyzeUrlResult(addressInput.value));
 });
