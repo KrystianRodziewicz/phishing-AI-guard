@@ -56,16 +56,16 @@ jobs:
           printf 'Test file: %s\n' "${tests[@]}"
           node --experimental-strip-types --test "${tests[@]}"
 
-      - name: Check adapter types
-        if: ${{ hashFiles('detection-ml/rules-ts/url-warning-adapter.ts') != '' }}
+      - name: Check rule module types
         working-directory: extension
         run: >
           npx tsc --noEmit --strict
+          --noUncheckedIndexedAccess
           --target ES2022
           --module ESNext
           --moduleResolution Bundler
           --allowImportingTsExtensions
-          ../detection-ml/rules-ts/url-warning-adapter.ts
+          ../detection-ml/rules-ts/*.ts
 
       - name: Build Chrome extension
         working-directory: extension
