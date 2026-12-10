@@ -1,13 +1,23 @@
 import { browser } from 'wxt/browser';
 
+export interface ActiveTab {
+  id: number;
+  url: string;
+}
+
 /**
- * Returns the URL of the tab the user is looking at, or null if the browser
- * does not expose it. Needs the "activeTab" permission and must be called
- * after the user opened the popup.
+ * Returns the id and URL of the tab the user is looking at, or null if the
+ * browser does not expose them. Needs the "activeTab" permission and must be
+ * called after the user opened the popup.
  */
-export async function getActiveTabUrl(): Promise<string | null> {
+export async function getActiveTab(): Promise<ActiveTab | null> {
   const [tab] = await browser.tabs.query({ active: true, currentWindow: true });
-  return tab?.url ?? null;
+
+  if (tab?.id === undefined || !tab.url) {
+    return null;
+  }
+
+  return { id: tab.id, url: tab.url };
 }
 
 /** True for normal web pages; false for chrome://, file://, about: etc. */
