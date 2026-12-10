@@ -1,100 +1,148 @@
-export interface FormFinding {
-    code:
-    | 'INSECURE_PAGE_PROTOCOL'
-    | 'INSECURE_ACTION_PROTOCOL'
-    | 'CROSS_ORIGIN_ACTION'
-    | 'PASSWORD_SENT_VIA_GET';
-  severity: 'low' | 'medium' | 'high';
-  message: string;
-}
+import type {
+  AnalysisWarning,
+  PageAnalysisInput
+} from "../../docs/analysis-contract.ts";
 
-export interface FormAnalysisReport {
-    formIndex: number;
-    action: string;
-    method: string;
-    hasPasswordField: boolean;
-    findings: FormFinding[];
-}
+export type FormSnapshot = PageAnalysisInput["forms"][number];
 
-const LOCAL_HOST = new Set(['localhost', '127.0.0.1', '::1']);
+/**
+ * Uruchamiana na stronie, np. przez browser.scripting.executeScript.
+ * Chrome kopiuje do strony tylko tę funkcję, więc nie może używać
+ * niczego spoza niej.
+ * Czyta wyłącznie strukturę formularzy. Nigdy nie czyta wartości pól.
+ */
+export function collectFormsInPage(): FormSnapshot[] {
+  return Array.from(document.forms, form => ({
+    hasPasswordField:
+      form.querySelector('input[type="password"]') !== null,
+    action: form.getAttribute("action"),
+    method: (form.getAttribute("method") ?? "").trim()
+  }));
+}
 
 function isLocalHost(hostname: string): boolean {
-    return LOCAL_HOST.has(hostname);
+  const host = hostname.replace(/^\[|\]$/g, "").toLowerCase();
+
+  return (
+    host === "localhost" ||
+    host.endsWith(".localhost") ||
+    host === "::1" ||
+    /^127(?:\.\d{1,3}){3}$/.test(host)
+  );
 }
 
-/** Analizuje formularze w dokumencie bez odczytywania wartości pól (.value). */
+function isSameSite(a: string, b: string): boolean {
+  return a === b || a.endsWith("." + b) || b.endsWith("." + a);
+}
 
-export function analyzeForms(document: Document, pageUrl: string): FormAnalysisReport[] {
-    const parsedPageUrl = new URL(pageUrl);
-    const forms = Array.from(document.querySelectorAll('form'));
- 
-    return forms.map((form, formIndex) => {
-        // Celowo nie czytamy wartości pól formularza, aby uniknąć naruszenia prywatności użytkownika, analizujemy wyłącznie strukturę i atrybuty DOM.
-        const hasPasswordField = form.querySelector('input[type="password"]') !== null;
-        const rawAction = form.getAttribute('action')?.trim() || parsedPageUrl.href;
-        const method = (form.getAttribute('method') || 'GET').toUpperCase();
-        const findings: FormFinding[] = [];
+// Bez danych logowania, parametrów i fragmentu, bo tam bywają tokeny.
+function safeAddress(url: URL): string {
+  return url.protocol + "//" + url.host + url.pathname;
+}
 
-        if (!hasPasswordField) {
-            return {
-                formIndex,
-                action: rawAction,
-                method,
-                hasPasswordField,
-                findings,
-            };
-        }
+function formMethod(raw: string): "GET" | "POST" | "DIALOG" {
+  const method = raw.trim().toUpperCase();
+  if (method === "POST" || method === "DIALOG") return method;
+  // Brak albo nieznana metoda oznacza w HTML metodę GET.
+  return "GET";
+}
 
-        if (parsedPageUrl.protocol === 'http:' && !isLocalHost(parsedPageUrl.hostname)) {
-            findings.push({
-                code: 'INSECURE_PAGE_PROTOCOL',
-                severity: 'high',
-                message: 'Formularz z hasłem znajduje się na stronie otwartej po nieszyfrowanym HTTP.',
-            });
-        }
+/**
+ * Sprawdza formularze z polem hasła.
+ * Wynik to ostrzeżenia w formacie wspólnego kontraktu.
+ * Ostrzeżenia nie potwierdzają phishingu.
+ */
+export function analyzeForms(
+  pageUrl: string,
+  forms: readonly FormSnapshot[]
+): AnalysisWarning[] {
+  let page: URL;
 
-        let resolvedActionUrl: URL | null = null;
-        try {
-            resolvedActionUrl = new URL(rawAction, parsedPageUrl.href);
-        } catch {
-            resolvedActionUrl = null;
-        }
+  try {
+    page = new URL(pageUrl);
+  } catch {
+    return [];
+  }
 
-        if (resolvedActionUrl) {
-            if (
-                resolvedActionUrl.protocol === 'http:' &&
-                !isLocalHost(resolvedActionUrl.hostname)
-            ) {
-                findings.push({
-                    code: 'INSECURE_ACTION_PROTOCOL',
-                    severity: 'high',
-                    message: `Adres wysyłki formularza (${resolvedActionUrl.href}) używa nieszyfrowanego HTTP.`,
-                });
-            }
+  const warnings: AnalysisWarning[] = [];
 
-            if (resolvedActionUrl.hostname !== parsedPageUrl.hostname) {
-                findings.push({
-                    code: 'CROSS_ORIGIN_ACTION',
-                    severity: 'high',
-                    message: `Formularz wysyła dane na inny host (${resolvedActionUrl.hostname}) niż bieżąca strona (${parsedPageUrl.hostname}).`,
-                });
-            }
-        }
+  forms.forEach((form, formIndex) => {
+    if (!form.hasPasswordField) return;
 
-        if (method === 'GET') {
-            findings.push({
-                code: 'PASSWORD_SENT_VIA_GET',
-                severity: 'high',
-                message: 'Formularz z hasłem używa metody GET, co może ujawniać dane w adresie URL.',
-            });
-        }
+    const method = formMethod(form.method);
+    const rawAction = form.action?.trim() || page.href;
+    const details = { formIndex, method };
 
-        return {
-            formIndex,
-            action: resolvedActionUrl ? resolvedActionUrl.href : rawAction,
-            method,
-            hasPasswordField,
-            findings,
-        };
-    });
+    let action: URL | null = null;
+    try {
+      action = new URL(rawAction, page.href);
+    } catch {
+      action = null;
+    }
+
+    if (page.protocol === "http:" && !isLocalHost(page.hostname)) {
+      warnings.push({
+        code: "password_on_http_page",
+        category: "form",
+        severity: "HIGH",
+        title: "Hasło na stronie bez szyfrowania",
+        explanation:
+          "Strona z polem hasła działa po HTTP. " +
+          "Wpisane hasło może przechwycić ktoś w tej samej sieci.",
+        evidence: safeAddress(page),
+        details
+      });
+    }
+
+    if (action) {
+      if (action.protocol === "http:" && !isLocalHost(action.hostname)) {
+        warnings.push({
+          code: "password_sent_over_http",
+          category: "form",
+          severity: "HIGH",
+          title: "Hasło wysyłane bez szyfrowania",
+          explanation:
+            "Formularz wysyła dane po HTTP, więc hasło " +
+            "przechodzi przez sieć jawnym tekstem.",
+          evidence: safeAddress(action),
+          details
+        });
+      }
+
+      if (
+        (action.protocol === "http:" || action.protocol === "https:") &&
+        !isSameSite(action.hostname, page.hostname)
+      ) {
+        warnings.push({
+          code: "password_sent_to_other_site",
+          category: "form",
+          severity: "MEDIUM",
+          title: "Hasło wysyłane na inną domenę",
+          explanation:
+            "Formularz wysyła dane na " + action.hostname +
+            ", a strona to " + page.hostname + ". " +
+            "Tak działają też niektóre poprawne logowania, " +
+            "ale strony phishingowe często zbierają hasła na obcym serwerze.",
+          evidence: safeAddress(action),
+          details
+        });
+      }
+    }
+
+    if (method === "GET") {
+      warnings.push({
+        code: "password_sent_via_get",
+        category: "form",
+        severity: "HIGH",
+        title: "Hasło wysyłane w adresie",
+        explanation:
+          "Formularz używa metody GET, więc hasło trafi do adresu, " +
+          "historii przeglądarki i logów serwera.",
+        evidence: safeAddress(page),
+        details
+      });
+    }
+  });
+
+  return warnings;
 }
