@@ -4,9 +4,11 @@ import type {
   AnalysisResult,
   AnalysisWarning,
   RiskLevel,
+  WarningCategory,
 } from '../../../docs/analysis-contract.ts';
 import { getActiveTab, isWebPageUrl } from '../../lib/active-tab';
 import { getPageInfo, type PageInfo } from '../../lib/page-info';
+import { getPageWarnings, mergeWarnings } from '../../lib/page-checks';
 
 const app = document.querySelector<HTMLDivElement>('#app');
 
@@ -17,7 +19,7 @@ if (!app) {
 app.innerHTML = `
   <main>
     <h1>Phishing AI Guard</h1>
-    <p>Wstępna analiza adresu strony</p>
+    <p>Wstępna analiza strony: adres, formularze i ukryty tekst</p>
 
     <button id="check-tab" type="button">Sprawdź tę stronę</button>
 
@@ -79,8 +81,21 @@ const riskLabels: Record<RiskLevel, string> = {
   HIGH: 'Wysokie ryzyko',
 };
 
+// Where the warning comes from, shown next to its title.
+const categoryLabels: Record<WarningCategory, string> = {
+  domain: 'Adres',
+  brand_mismatch: 'Adres',
+  form: 'Formularz',
+  prompt_injection: 'Ukryty tekst',
+  ml_model: 'Model ML',
+};
+
 function renderWarning(warning: AnalysisWarning): HTMLLIElement {
   const item = document.createElement('li');
+
+  const source = document.createElement('span');
+  source.className = 'source';
+  source.textContent = categoryLabels[warning.category];
 
   const title = document.createElement('strong');
   title.textContent = warning.title;
@@ -88,7 +103,7 @@ function renderWarning(warning: AnalysisWarning): HTMLLIElement {
   const explanation = document.createElement('p');
   explanation.textContent = warning.explanation;
 
-  item.append(title, explanation);
+  item.append(source, title, explanation);
 
   // details is optional, so check it before reading.
   const brand = warning.details?.brand;
@@ -148,18 +163,45 @@ function renderResult(result: AnalysisResult): void {
   }
 }
 
-/** Analyzes the address, shows the result and returns it. */
-function checkAddress(url: string): AnalysisResult {
-  const result = analyzeUrlResult(url);
+/**
+ * Analyzes the address, adds warnings found inside the page (if any),
+ * shows the result and returns it.
+ */
+function checkAddress(
+  url: string,
+  pageWarnings: readonly AnalysisWarning[] = [],
+): AnalysisResult {
+  let result = analyzeUrlResult(url);
 
-  // Show the cleaned address (without tokens after ? or #),
-  // so the user knows what was analyzed.
   if (result.ok) {
+    result = mergeWarnings(result, pageWarnings);
+
+    // Show the cleaned address (without tokens after ? or #),
+    // so the user knows what was analyzed.
     addressInput.value = result.url;
   }
 
   renderResult(result);
   return result;
+}
+
+function showNote(text: string): void {
+  const note = document.createElement('p');
+  note.className = 'note';
+  note.textContent = text;
+  resultPanel.append(note);
+}
+
+async function tryGetPageWarnings(
+  tabId: number,
+  url: string,
+): Promise<AnalysisWarning[] | null> {
+  try {
+    return await getPageWarnings(tabId, url);
+  } catch {
+    // Some pages (e.g. the Chrome Web Store) do not allow reading them.
+    return null;
+  }
 }
 
 function renderPageInfo(info: PageInfo | null): void {
@@ -222,7 +264,15 @@ checkTabButton.addEventListener('click', async () => {
       return;
     }
 
-    checkAddress(tab.url);
+    const pageWarnings = await tryGetPageWarnings(tab.id, tab.url);
+    const result = checkAddress(tab.url, pageWarnings ?? []);
+
+    if (result.ok && pageWarnings === null) {
+      showNote(
+        'Nie udało się sprawdzić formularzy i ukrytego tekstu na tej stronie.',
+      );
+    }
+
     await showPageInfo(tab.id);
   } catch {
     showMessage(
@@ -236,5 +286,12 @@ checkTabButton.addEventListener('click', async () => {
 
 form.addEventListener('submit', (event) => {
   event.preventDefault();
-  checkAddress(addressInput.value);
+  const result = checkAddress(addressInput.value);
+
+  if (result.ok) {
+    showNote(
+      'Sprawdzono tylko adres. Formularze i ukryty tekst sprawdza ' +
+        'przycisk „Sprawdź tę stronę” na otwartej karcie.',
+    );
+  }
 });

@@ -156,6 +156,16 @@ h3 {
   background: #7f1d1d;
 }
 
+.source {
+  display: inline-block;
+  margin-right: 6px;
+  padding: 1px 6px;
+  border: 1px solid #64748b;
+  border-radius: 4px;
+  color: #cbd5e1;
+  font-size: 11px;
+}
+
 li p {
   margin: 4px 0 0;
 }
