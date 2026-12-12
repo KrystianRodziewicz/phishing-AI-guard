@@ -7,7 +7,59 @@
     <meta name="manifest.type" content="browser_action" />
   </head>
   <body>
-    <div id="app"></div>
+    <!-- Icons used by the popup, see showIcon in main.ts. -->
+    <svg width="0" height="0" hidden>
+      <symbol id="lock" viewBox="0 0 20 20">
+        <rect x="4" y="9" width="12" height="8" rx="1" />
+        <path d="M7 9V6a3 3 0 0 1 5.8-1" />
+      </symbol>
+      <symbol id="arrow" viewBox="0 0 20 20">
+        <path d="M4 10h12M11 5l5 5-5 5" />
+      </symbol>
+      <symbol id="eye" viewBox="0 0 20 20">
+        <path d="M2 10c2.2-3.6 4.9-5.5 8-5.5s5.8 1.9 8 5.5c-2.2 3.6-4.9 5.5-8 5.5S4.2 13.6 2 10z" />
+        <circle cx="10" cy="10" r="2.3" />
+      </symbol>
+      <symbol id="hash" viewBox="0 0 20 20">
+        <path d="M8 4 6.5 16M13.5 4 12 16M4 8h13M3.5 12.5h13" />
+      </symbol>
+      <symbol id="at" viewBox="0 0 20 20">
+        <circle cx="10" cy="10" r="3" />
+        <path d="M13 7v4a2 2 0 0 0 4 0v-1a7 7 0 1 0-3 5.7" />
+      </symbol>
+      <symbol id="hidden" viewBox="0 0 20 20">
+        <path d="M3 5.5h14M3 10h14M3 14.5h8" stroke-dasharray="2.4 2.6" />
+      </symbol>
+      <symbol id="alert" viewBox="0 0 20 20">
+        <path d="M10 3.5 18 16.5H2zM10 8v4M10 14.2v.1" />
+      </symbol>
+      <symbol id="chevron" viewBox="0 0 20 20">
+        <path d="m6 8 4 4 4-4" />
+      </symbol>
+    </svg>
+
+    <main>
+      <section id="result" aria-live="polite">
+        <p class="verdict">Checking this page</p>
+      </section>
+
+      <form id="check-form" novalidate>
+        <input
+          id="address"
+          type="text"
+          aria-label="Check another address"
+          aria-describedby="address-error"
+          placeholder="Check another address"
+          autocomplete="off"
+          spellcheck="false"
+        />
+        <button type="submit" aria-label="Check address">
+          <svg aria-hidden="true"><use href="#arrow" /></svg>
+        </button>
+        <p id="address-error" role="alert" hidden></p>
+      </form>
+    </main>
+
     <script type="module" src="./main.ts"></script>
   </body>
 </html>

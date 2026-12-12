@@ -1,79 +1,29 @@
 import './style.css';
 import { analyzeUrlResult } from '../../../detection-ml/rules-ts/url-analysis-result.ts';
 import type {
-  AnalysisResult,
+  AnalysisSuccess,
   AnalysisWarning,
   RiskLevel,
-  WarningCategory,
 } from '../../../docs/analysis-contract.ts';
 import { getActiveTab, isWebPageUrl } from '../../lib/active-tab';
-import { getPageInfo, type PageInfo } from '../../lib/page-info';
+import { getAddressView } from '../../lib/address-parts';
 import { getPageWarnings, mergeWarnings } from '../../lib/page-checks';
-
-const app = document.querySelector<HTMLDivElement>('#app');
-
-if (!app) {
-  throw new Error('App element not found');
-}
-
-app.innerHTML = `
-  <main>
-    <h1>Phishing AI Guard</h1>
-    <p>A quick check of the address, forms and hidden text</p>
-
-    <button id="check-tab" type="button">Check this page</button>
-
-    <form id="check-form">
-      <label for="address">Or paste an address to check</label>
-      <input
-        id="address"
-        type="text"
-        placeholder="https://demobnak.example"
-        autocomplete="off"
-        spellcheck="false"
-        required
-      />
-      <button type="submit" class="secondary">Check address</button>
-    </form>
-
-    <section
-      id="result"
-      aria-live="polite"
-      aria-atomic="true"
-      hidden
-    ></section>
-
-    <p class="note">
-      The check runs in your browser and uses simple rules.
-      For now the brand list has only DemoBank, a made up bank.
-      No warnings does not mean the page is safe.
-    </p>
-  </main>
-`;
 
 const form = document.querySelector<HTMLFormElement>('#check-form');
 const input = document.querySelector<HTMLInputElement>('#address');
+const error = document.querySelector<HTMLElement>('#address-error');
 const output = document.querySelector<HTMLElement>('#result');
-const tabButton = document.querySelector<HTMLButtonElement>('#check-tab');
 
-if (!form || !input || !output || !tabButton) {
-  throw new Error('Form elements not found');
+if (!form || !input || !error || !output) {
+  throw new Error('Popup elements not found');
 }
 
 const addressInput = input;
+const addressError = error;
 const resultPanel = output;
-const checkTabButton = tabButton;
 
-function showMessage(title: string, text: string): void {
-  const heading = document.createElement('h2');
-  heading.textContent = title;
-
-  const message = document.createElement('p');
-  message.textContent = text;
-
-  resultPanel.replaceChildren(heading, message);
-  resultPanel.hidden = false;
-}
+// Goes up with every check. An older check that ends late is ignored.
+let currentCheck = 0;
 
 const riskLabels: Record<RiskLevel, string> = {
   LOW: 'Low risk',
@@ -81,115 +31,144 @@ const riskLabels: Record<RiskLevel, string> = {
   HIGH: 'High risk',
 };
 
-// Where the warning comes from, shown next to its title.
-const categoryLabels: Record<WarningCategory, string> = {
-  domain: 'Address',
-  brand_mismatch: 'Address',
-  form: 'Form',
-  prompt_injection: 'Hidden text',
-  ml_model: 'ML model',
+const riskOrder: Record<RiskLevel, number> = { HIGH: 0, MEDIUM: 1, LOW: 2 };
+
+// Icon ids from index.html. Codes without an icon get "alert".
+const icons: Record<string, string> = {
+  http_address: 'lock',
+  ip_address_host: 'hash',
+  userinfo_in_url: 'at',
+  password_on_http_page: 'lock',
+  password_sent_over_http: 'lock',
+  password_sent_to_other_site: 'arrow',
+  password_sent_via_get: 'eye',
+  hidden_prompt_injection: 'hidden',
+  hidden_ai_text: 'hidden',
 };
 
-function renderWarning(warning: AnalysisWarning): HTMLLIElement {
-  const item = document.createElement('li');
-
-  const source = document.createElement('span');
-  source.className = 'source';
-  source.textContent = categoryLabels[warning.category];
-
-  const title = document.createElement('strong');
-  title.textContent = warning.title;
-
-  const explanation = document.createElement('p');
-  explanation.textContent = warning.explanation;
-
-  item.append(source, title, explanation);
-
-  // details is optional, so check it before reading.
-  const brand = warning.details?.brand;
-  if (brand !== undefined) {
-    const detail = document.createElement('p');
-    detail.className = 'note';
-    detail.textContent = `Brand: ${String(brand)}`;
-    item.append(detail);
-  }
-
-  return item;
+function createText(
+  tag: 'p' | 'span' | 'mark',
+  className: string,
+  text: string,
+): HTMLElement {
+  const element = document.createElement(tag);
+  element.className = className;
+  element.textContent = text;
+  return element;
 }
 
-function renderResult(result: AnalysisResult): void {
-  if (!result.ok) {
-    showMessage('Could not check the address', result.error);
-    return;
-  }
+function showIcon(id: string, className: string): SVGSVGElement {
+  const namespace = 'http://www.w3.org/2000/svg';
+  const icon = document.createElementNS(namespace, 'svg');
+  const use = document.createElementNS(namespace, 'use');
 
-  resultPanel.replaceChildren();
-  resultPanel.hidden = false;
+  icon.setAttribute('class', className);
+  icon.setAttribute('aria-hidden', 'true');
+  use.setAttribute('href', `#${id}`);
+  icon.append(use);
 
-  const hasWarnings = result.warnings.length > 0;
-
-  // No warnings is not the same as safe, so it gets a neutral grey badge.
-  const badge = document.createElement('p');
-  badge.className = hasWarnings
-    ? `risk risk-${result.riskLevel.toLowerCase()}`
-    : 'risk risk-none';
-  badge.textContent = hasWarnings
-    ? riskLabels[result.riskLevel]
-    : 'No warnings';
-
-  const heading = document.createElement('h2');
-  heading.textContent = hasWarnings
-    ? 'Found something you should check'
-    : 'Our rules found nothing';
-
-  const address = document.createElement('p');
-  address.textContent = `Checked address: ${result.url}`;
-
-  resultPanel.append(badge, heading, address);
-
-  if (hasWarnings) {
-    const list = document.createElement('ul');
-    list.append(...result.warnings.map(renderWarning));
-    resultPanel.append(list);
-  }
-
-  if (result.riskLevel === 'LOW') {
-    const note = document.createElement('p');
-    note.className = 'note';
-    note.textContent = hasWarnings
-      ? 'Low risk does not mean the page is safe.'
-      : 'No warnings does not mean the page is safe.';
-    resultPanel.append(note);
-  }
+  return icon;
 }
 
 /**
- * Analyzes the address, adds warnings found inside the page (if any),
- * shows the result and returns it.
+ * Brand warnings are shown next to the risk level, because the address above
+ * already points at the brand. Other warnings return null and get a row.
  */
-function checkAddress(
-  url: string,
-  pageWarnings: readonly AnalysisWarning[] = [],
-): AnalysisResult {
-  let result = analyzeUrlResult(url);
+function getBrandNote(warning: AnalysisWarning): string | null {
+  const brand = warning.details?.brand;
+  if (brand === undefined) return null;
 
-  if (result.ok) {
-    result = mergeWarnings(result, pageWarnings);
-
-    // Show the cleaned address (without tokens after ? or #),
-    // so the user knows what was analyzed.
-    addressInput.value = result.url;
+  switch (warning.code) {
+    case 'brand_name_outside_official_domain':
+      return `not a ${brand} domain`;
+    case 'brand_typo_candidate':
+      return `looks like ${brand}, check the spelling`;
+    default:
+      return null;
   }
-
-  renderResult(result);
-  return result;
 }
 
-function showNote(text: string): void {
-  const note = document.createElement('p');
-  note.className = 'note';
-  note.textContent = text;
-  resultPanel.append(note);
+function createAddress(result: AnalysisSuccess): HTMLElement[] {
+  const { parts, path } = getAddressView(result);
+  const address = createText('p', 'address', '');
+
+  for (const { text, risk } of parts) {
+    address.append(
+      risk ? createText('mark', risk.toLowerCase(), text) : text,
+    );
+  }
+
+  return path ? [address, createText('p', 'path', path)] : [address];
+}
+
+function createVerdict(result: AnalysisSuccess): HTMLElement {
+  const hasWarnings = result.warnings.length > 0;
+  const verdict = createText('p', 'verdict', '');
+
+  // No warnings is not the same as safe, so it stays neutral.
+  verdict.append(
+    hasWarnings
+      ? createText(
+          'span',
+          `risk ${result.riskLevel.toLowerCase()}`,
+          riskLabels[result.riskLevel],
+        )
+      : createText('span', 'risk', 'No warnings'),
+  );
+
+  const notes = result.warnings
+    .map(getBrandNote)
+    .filter((note) => note !== null);
+
+  if (result.riskLevel === 'LOW') notes.push("but that doesn't mean it's safe");
+  if (notes.length > 0) verdict.append(`, ${notes.join(', ')}`);
+
+  return verdict;
+}
+
+function createRow(warning: AnalysisWarning): HTMLElement {
+  const row = document.createElement('details');
+  const title = document.createElement('summary');
+
+  title.append(
+    showIcon(
+      icons[warning.code] ?? 'alert',
+      `icon ${warning.severity.toLowerCase()}`,
+    ),
+    createText('span', 'title', warning.title),
+    showIcon('chevron', 'chevron'),
+  );
+
+  row.append(title, createText('p', 'explanation', warning.explanation));
+  return row;
+}
+
+function showResult(result: AnalysisSuccess, note?: string): void {
+  const header = document.createElement('header');
+  header.append(...createAddress(result), createVerdict(result));
+  if (note) header.append(createText('p', 'note', note));
+
+  const rows = result.warnings
+    .filter((warning) => getBrandNote(warning) === null)
+    .sort((a, b) => riskOrder[a.severity] - riskOrder[b.severity])
+    .map(createRow);
+
+  resultPanel.replaceChildren(header, ...rows);
+}
+
+function showMessage(title: string, text: string): void {
+  const header = document.createElement('header');
+  header.append(
+    createText('p', 'verdict risk', title),
+    createText('p', 'note', text),
+  );
+  resultPanel.replaceChildren(header);
+}
+
+function showAddressError(text: string): void {
+  addressError.textContent = text;
+  addressError.hidden = text === '';
+  addressInput.setAttribute('aria-invalid', String(text !== ''));
 }
 
 async function tryGetPageWarnings(
@@ -204,94 +183,60 @@ async function tryGetPageWarnings(
   }
 }
 
-function renderPageInfo(info: PageInfo | null): void {
-  const box = document.createElement('div');
-  box.className = 'page-info';
+/** Checks the open tab. Runs on its own when the popup opens. */
+async function checkOpenTab(): Promise<void> {
+  const check = ++currentCheck;
+  const isOld = (): boolean => check !== currentCheck;
 
-  const heading = document.createElement('h3');
-  heading.textContent = 'What the page says about itself';
-  box.append(heading);
+  const tab = await getActiveTab();
+  if (isOld()) return;
 
-  if (!info) {
-    const message = document.createElement('p');
-    message.textContent = 'Could not read this page.';
-    box.append(message);
-    resultPanel.append(box);
+  if (!tab) {
+    showMessage(
+      "Can't see this page",
+      'Open a website and click the extension icon again.',
+    );
     return;
   }
 
-  const title = document.createElement('p');
-  title.textContent = `Title: ${info.title || '(no title)'}`;
-
-  const siteName = document.createElement('p');
-  siteName.textContent = info.siteName
-    ? `Company name: ${info.siteName}`
-    : 'Company name: the page does not give one';
-
-  box.append(title, siteName);
-  resultPanel.append(box);
-}
-
-async function showPageInfo(tabId: number): Promise<void> {
-  try {
-    renderPageInfo(await getPageInfo(tabId));
-  } catch {
-    // Some pages (e.g. the Chrome Web Store) do not allow reading them.
-    renderPageInfo(null);
+  if (!isWebPageUrl(tab.url)) {
+    showMessage('Nothing to check here', 'This works only on websites.');
+    return;
   }
-}
 
-checkTabButton.addEventListener('click', async () => {
-  checkTabButton.disabled = true;
+  const result = analyzeUrlResult(tab.url);
 
-  try {
-    const tab = await getActiveTab();
-
-    if (!tab) {
-      showMessage(
-        'Could not read the address',
-        'The browser did not share the address of this tab.',
-      );
-      return;
-    }
-
-    if (!isWebPageUrl(tab.url)) {
-      showMessage(
-        'We do not check this page',
-        'This is a browser page or a file from your disk. ' +
-          'We only check websites (http and https).',
-      );
-      return;
-    }
-
-    const pageWarnings = await tryGetPageWarnings(tab.id, tab.url);
-    const result = checkAddress(tab.url, pageWarnings ?? []);
-
-    if (result.ok && pageWarnings === null) {
-      showNote(
-        'Could not check forms and hidden text on this page.',
-      );
-    }
-
-    await showPageInfo(tab.id);
-  } catch {
-    showMessage(
-      'Could not read the address',
-      'Try to close the extension popup and open it again.',
-    );
-  } finally {
-    checkTabButton.disabled = false;
+  if (!result.ok) {
+    showMessage("Can't check this page", result.error);
+    return;
   }
-});
+
+  const pageWarnings = await tryGetPageWarnings(tab.id, tab.url);
+  if (isOld()) return;
+
+  showResult(
+    mergeWarnings(result, pageWarnings ?? []),
+    pageWarnings === null ? "Couldn't check forms and hidden text" : undefined,
+  );
+}
 
 form.addEventListener('submit', (event) => {
   event.preventDefault();
-  const result = checkAddress(addressInput.value);
+  const result = analyzeUrlResult(addressInput.value);
 
-  if (result.ok) {
-    showNote(
-      'Only the address was checked. To check forms and hidden text, ' +
-        'open the page and click "Check this page".',
-    );
+  if (!result.ok) {
+    showAddressError(result.error);
+    return;
   }
+
+  currentCheck += 1;
+  showAddressError('');
+  addressInput.value = '';
+  showResult(result, 'Only the address was checked');
+});
+
+addressInput.addEventListener('input', () => showAddressError(''));
+
+checkOpenTab().catch(() => {
+  showMessage("Can't check this page", 'Close this popup and open it again.');
 });
