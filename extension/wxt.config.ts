@@ -8,7 +8,7 @@ export default defineConfig({
     // activeTab: access to the current tab's URL only after the user clicks
     // the extension icon. No access to history or other tabs.
     // scripting: lets us run a small read-only function on that tab
-    // (page title, site name) only when the user asks for a check.
+    // (forms, hidden text) only when the user opens the popup.
     permissions: ['activeTab', 'scripting'],
   },
 });

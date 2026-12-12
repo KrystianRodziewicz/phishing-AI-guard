@@ -7,8 +7,8 @@ It's not finished yet. Below is what works now and what we're still building.
 
 ## What works
 
-Click the extension icon and hit "Check this page", or paste an address.
-It looks at the address and tells you if something is off, for example:
+Click the extension icon and it checks the open page right away. You can also paste an address.
+It marks the part of the address that looks off, for example:
 
 - a brand name with a typo, like `demobnak.example`
 - a real brand name stuck inside someone else's domain, like `demobank.example.evil.test`
@@ -30,7 +30,7 @@ Every warning comes with a short explanation, and you get an overall risk: LOW, 
 ## What about privacy?
 
 We tried to make it read as little as possible.
-It gets access to a tab only after you click the button.
+It gets access to a tab only after you click the extension icon.
 It never reads what you type into forms, it doesn't send anything and it doesn't save anything.
 We checked this ourselves, notes are in [privacy-audit.md](security-lab/privacy-audit.md).
 
