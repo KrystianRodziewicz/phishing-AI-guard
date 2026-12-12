@@ -1,57 +1,63 @@
-# Audyt prywatności rozszerzenia
+# Privacy audit of the extension
 
-Stan z 2026-12-10, `main` po PR #4, #8, #11 i #12.
-Sprawdzone: `wxt.config.ts`, zbudowany `manifest.json`, kod w `extension/`
-i zbudowany kod w `.output/chrome-mv3`.
+State from 2026-12-12, `main` after PR #15, #17 and #19.
+We checked `wxt.config.ts`, the built `manifest.json`, the code in `extension/`
+and `security-lab/`, and the built code in `.output/chrome-mv3`.
 
-## Wynik w skrócie
+## Short version
 
-Rozszerzenie nie czyta haseł ani wartości pól formularzy.
-Niczego nie wysyła do sieci i niczego nie zapisuje.
-Jest jedna rzecz do poprawy: niepotrzebny skrypt na stronach Google.
+The extension does not read passwords or anything you type into forms.
+It does not send anything and it does not save anything.
+One thing needs fixing: a script on Google pages that we don't need.
 
-## Co sprawdziłem
+## What we checked
 
-| Pytanie | Odpowiedź | Gdzie |
+| Question | Answer | Where |
 |---|---|---|
-| Jakie uprawnienia? | tylko `activeTab` i `scripting` | `wxt.config.ts` |
-| Dostęp do wszystkich stron (`host_permissions`, `<all_urls>`)? | nie | manifest |
-| Czy czyta hasła albo pola formularzy? | nie | `lib/page-info.ts` czyta tylko tytuł i `og:site_name` |
-| Czy coś wysyła do sieci? | nie | brak `fetch`, `XMLHttpRequest`, `sendBeacon`, `WebSocket` w kodzie |
-| Czy coś zapisuje? | nie | brak `storage`, `localStorage`, ciasteczek, historii |
-| Czy tekst ze strony może wstrzyknąć HTML do okienka? | nie | tytuł i nazwa idą przez `textContent`, `innerHTML` ma tylko stały szablon |
-| Czy strona jest czytana bez kliknięcia? | nie, poza punktem 1 niżej | `activeTab` działa dopiero po kliknięciu ikony |
+| Which permissions? | only `activeTab` and `scripting` | `wxt.config.ts` |
+| Access to all pages (`host_permissions`, `<all_urls>`)? | no | manifest |
+| Does it read passwords or form values? | no | see the next table |
+| Does it send anything? | no | no `fetch`, `XMLHttpRequest`, `sendBeacon` or `WebSocket` in our code |
+| Does it save anything? | no | no `storage`, `localStorage`, cookies or history |
+| Can text from a page put HTML into the popup? | no | page text goes through `textContent`, `innerHTML` is used only for a fixed template |
+| Does it run on a page without a click? | no, except point 1 below | `activeTab` works only after you open the extension |
 
-Jedyne `fetch` w zbudowanym kodzie to wstawka Vite (modulepreload),
-która wczytuje pliki samego rozszerzenia. Nie dotyka stron ani sieci.
+There is one `fetch` in the built code. It is added by Vite (modulepreload)
+and it only loads files of the extension itself.
 
-## Do poprawy
+## What it reads after you click "Check this page"
 
-1. **Skrypt na stronach Google (do usunięcia).**
-   `extension/entrypoints/content.ts` to pozostałość szablonu WXT.
-   Przez niego manifest ma `content_scripts` dla `*://*.google.com/*`.
-   Skrypt tylko wypisuje "Hello content.", ale Chrome i tak pokaże
-   uprawnienie do danych na google.com i uruchomi go bez kliknięcia.
-   Wystarczy usunąć ten plik. Przy okazji można usunąć
-   `components/counter.ts` i `assets/typescript.svg`, też z szablonu.
-2. **Nazwa firmy podana przez stronę.** Okienko pokazuje
-   "Nazwa firmy: ..." z `og:site_name`. Strona phishingowa może tam
-   wpisać "DemoBank" i okienko to powtórzy. Nagłówek
-   "Co strona mówi o sobie" trochę pomaga. Lepiej: gdy nazwa zawiera
-   markę z listy, a host nie jest jej domeną, dać ostrzeżenie
-   z kategorii `brand_mismatch`, która już jest w kontrakcie.
-3. **Długość tytułu.** Tytuł i nazwa nie mają limitu długości.
-   Warto przyciąć je do około 100 znaków, żeby strona nie zalała okienka.
-4. **Pełny adres w polu tekstowym.** Okienko wpisuje adres karty razem
-   z `?` i `#`. To zostaje lokalnie, ale po przejściu na
-   `analyzeUrlResult` lepiej pokazywać `result.url`, który jest już
-   bez tokenów.
+| What | Code |
+|---|---|
+| the address of the tab | `extension/lib/active-tab.ts` |
+| the page title and the name the page gives itself | `extension/lib/page-info.ts` |
+| form structure: is there a password field, `action` and `method` | `collectFormsInPage` |
+| text hidden from people and HTML comments, up to 50 texts with 300 characters each | `collectHiddenTextsInPage` |
 
-## Moduły z `security-lab`
+Login data, the query (`?`) and the fragment (`#`) are removed from the address
+before the popup shows it, because tokens can be there.
+Form warnings also keep only the host and the path.
 
-`collectFormsInPage` czyta tylko strukturę formularzy: czy jest pole
-hasła, `action` i `method`. Nie czyta wartości pól.
-`collectHiddenTextsInPage` czyta tylko tekst ukryty przed człowiekiem
-i komentarze HTML, najwyżej 50 tekstów po 300 znaków.
-Pomija `script`, `style` i wartości pól.
-Oba moduły zwracają dowody bez danych logowania, `?` i `#`.
+Warnings about hidden text are different. They keep up to 120 characters
+of that text exactly as it is on the page. It stays inside the popup
+and the popup does not show it, but remember this before adding history.
+
+## To fix
+
+1. **Script on Google pages.** `extension/entrypoints/content.ts` is left over
+   from the WXT template. Because of it the manifest has `content_scripts`
+   for `*://*.google.com/*`. The script only prints "Hello content.",
+   but it runs without a click and Chrome can show a warning about access
+   to google.com. Deleting the file is enough. `components/counter.ts`
+   and `assets/typescript.svg` are also from the template.
+2. **Company name given by the page.** The popup shows "Company name: ..."
+   from `og:site_name`. A phishing page can write "DemoBank" there.
+   Better: if the name has a brand from our list and the host is not
+   its domain, show a `brand_mismatch` warning.
+3. **Long titles.** The title and the name have no length limit.
+   We could cut them to about 100 characters.
+
+## Already fixed
+
+- The address field showed the full address with tokens after `?` and `#`.
+  Since PR #15 it shows the cleaned address.

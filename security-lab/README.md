@@ -1,26 +1,26 @@
 # Security lab
 
-Część cyber projektu: wykrywanie ataków na stronie, testy oszukiwania
-analizatora i sprawdzanie prywatności. Wszystko testujemy tylko na
-własnych stronach i domenach `.example` oraz `.test`.
+The security part of the project: detecting attacks on a page, trying to fool
+our own analyzer and checking privacy. We test only on our own pages
+and on the domains `.example` and `.test`.
 
-Każdy analizator zwraca ostrzeżenia w formacie
-`AnalysisWarning` z `docs/analysis-contract.ts`.
+Every analyzer returns warnings in the `AnalysisWarning` format
+from `docs/analysis-contract.ts`.
 
-## Co tu jest
+## What is here
 
-| Folder | Co robi |
+| Folder | What it does |
 |---|---|
-| `form-analyzer/` | sprawdza formularze z polem hasła: HTTP, wysyłka na inną domenę, metoda GET |
-| `prompt-injection/` | szuka ukrytych poleceń dla asystentów AI |
-| `evasion-tests/` | adresy podrabiające DemoBank i lista luk analizatora adresów |
-| `education-data/` | proste wyjaśnienia każdego kodu ostrzeżenia do trybu edukacyjnego |
-| `test-pages/` | strony testowe: bezpieczne logowanie, formularz phishingowy, prompt injection |
-| `privacy-audit.md` | co rozszerzenie czyta, a czego nie |
+| `form-analyzer/` | checks forms with a password field: HTTP, sending to another domain, the GET method |
+| `prompt-injection/` | looks for hidden orders for AI assistants |
+| `evasion-tests/` | addresses that pretend to be DemoBank and a list of gaps in the URL analyzer |
+| `education-data/` | a simple explanation of every warning code, for the education mode |
+| `test-pages/` | test pages: safe login, phishing form, prompt injection |
+| `privacy-audit.md` | what the extension reads and what it does not |
 
-## Kody ostrzeżeń
+## Warning codes
 
-| Kod | Kategoria | Poziom |
+| Code | Category | Level |
 |---|---|---|
 | `password_on_http_page` | `form` | HIGH |
 | `password_sent_over_http` | `form` | HIGH |
@@ -29,49 +29,30 @@ Każdy analizator zwraca ostrzeżenia w formacie
 | `hidden_prompt_injection` | `prompt_injection` | HIGH |
 | `hidden_ai_text` | `prompt_injection` | MEDIUM |
 
-## Jak podpiąć do okienka
+## How it works with the popup
 
-Każdy analizator ma dwie części. Funkcja `collect...InPage` działa na
-stronie i zbiera dane. Funkcja `analyze...` działa w okienku i zwraca
-ostrzeżenia. Dzięki temu analizę da się testować bez przeglądarki.
+Each analyzer has two parts. The `collect...InPage` function runs inside
+the page and collects data. The `analyze...` function runs in the popup
+and returns warnings. This way we can test the analysis without a browser.
 
-```ts
-import { browser } from 'wxt/browser';
-import { analyzeUrlResult } from '../../../detection-ml/rules-ts/url-analysis-result.ts';
-import { collectFormsInPage, analyzeForms } from '../../../security-lab/form-analyzer/form-analyzer.ts';
-import { collectHiddenTextsInPage, analyzeHiddenTexts } from '../../../security-lab/prompt-injection/prompt-injection.ts';
+`extension/lib/page-checks.ts` connects both parts. It runs them when you click
+"Check this page", adds the warnings to the URL result and counts
+the risk level again from all warnings.
 
-const [forms] = await browser.scripting.executeScript({
-  target: { tabId },
-  func: collectFormsInPage,
-});
-const [hidden] = await browser.scripting.executeScript({
-  target: { tabId },
-  func: collectHiddenTextsInPage,
-});
+## Known limits
 
-const result = analyzeUrlResult(url);
-if (result.ok) {
-  const warnings = [
-    ...result.warnings,
-    ...analyzeForms(url, forms?.result ?? []),
-    ...analyzeHiddenTexts(hidden?.result ?? []),
-  ];
-}
-```
+- We do not look inside iframes, so a phishing form in a frame is missed.
+- If a form has no `method` and no `action`, we do not warn about GET.
+  JavaScript usually sends such forms and we can't see how.
+- Orders for AI are detected only in English and Polish.
 
-Ten kod przechodzi `npm run compile` i `npm run build`.
-Uprawnienia `activeTab` i `scripting` już są, nic nie trzeba dodawać.
-Po dołożeniu ostrzeżeń z formularzy i prompt injection `riskLevel`
-trzeba policzyć jeszcze raz jako najwyższy poziom ze wszystkich ostrzeżeń.
-
-## Testy
+## Tests
 
 ```
 node --experimental-strip-types --test security-lab/*/*.test.mjs
 ```
 
-Rozszerzenie nie sprawdza plików z dysku (`file://`), więc strony testowe
-trzeba podać przez lokalny serwer, np.
-`python -m http.server 8000 -d security-lab/test-pages`,
-i otworzyć `http://localhost:8000/02-phishing-form.html`.
+The extension does not check files from disk (`file://`), so the test pages
+need a local server, for example
+`python -m http.server 8000 -d security-lab/test-pages`.
+Then open `http://localhost:8000/02-phishing-form.html`.
