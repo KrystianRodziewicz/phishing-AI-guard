@@ -26,9 +26,9 @@ export interface AnalysisResult {
 }
 
 const NOTE =
-  "To wstępna analiza adresu. " +
-  "Sygnały nie potwierdzają phishingu. " +
-  "Brak sygnałów nie potwierdza bezpieczeństwa.";
+  "This is only a first check of the address. " +
+  "Signals do not prove phishing. " +
+  "No signals does not mean the page is safe.";
 
 const BRANDS = [
   {
@@ -97,7 +97,7 @@ function analyzeBrand(host: string): Signal[] {
       domain => host === domain || host.endsWith("." + domain)
     );
 
-    // Pomijamy tylko reguły marki. Inne reguły nadal działają.
+    // We skip only the brand rules. Other rules still run.
     if (official) continue;
 
     if (host.includes(brand.token)) {
@@ -105,13 +105,13 @@ function analyzeBrand(host: string): Signal[] {
         code: "brand_name_outside_official_domain",
         brand: brand.name,
         message:
-          "Adres zawiera nazwę " + brand.name +
-          " poza domenami z naszej listy."
+          "The address contains the name " + brand.name +
+          " but is not on our list of its domains."
       });
       continue;
     }
 
-    // To porównanie części hosta. Nie ustala głównej domeny.
+    // This compares parts of the host. It does not find the main domain.
     const tokens = host.split(/[.-]/).filter(Boolean);
 
     for (const token of tokens) {
@@ -124,8 +124,8 @@ function analyzeBrand(host: string): Signal[] {
         matched_token: token,
         typo_type: kind,
         message:
-          "Część adresu przypomina nazwę " + brand.name +
-          " z możliwą literówką. Wymaga sprawdzenia."
+          "Part of the address looks like " + brand.name +
+          " with a typo. Check it carefully."
       });
       break;
     }
@@ -145,18 +145,18 @@ function invalid(message: string): AnalysisResult {
 }
 
 export function analyzeUrl(input: unknown): AnalysisResult {
-  // Sprawdzamy dane również podczas działania programu.
-  // Sam TypeScript nie zastępuje tej kontroli.
+  // We also check the input at runtime.
+  // TypeScript alone does not replace this check.
   if (typeof input !== "string") {
-    return invalid("Adres musi być tekstem.");
+    return invalid("The address must be text.");
   }
 
   const text = input.trim();
 
-  if (!text) return invalid("Nie podano adresu.");
+  if (!text) return invalid("No address given.");
 
   if (/[\s\u0000-\u001f\u007f\\]/u.test(text)) {
-    return invalid("Adres zawiera niedozwolone znaki lub spacje.");
+    return invalid("The address contains spaces or characters that are not allowed.");
   }
 
   let url: URL;
@@ -165,17 +165,17 @@ export function analyzeUrl(input: unknown): AnalysisResult {
     const address = text.includes("://") ? text : "https://" + text;
     url = new URL(address);
   } catch {
-    return invalid("Nie udało się odczytać adresu.");
+    return invalid("Could not read the address.");
   }
 
   if (url.protocol !== "http:" && url.protocol !== "https:") {
-    return invalid("Obsługujemy tylko adresy HTTP i HTTPS.");
+    return invalid("We only support HTTP and HTTPS addresses.");
   }
 
-  // URL normalizuje adres podobnie jak przeglądarka.
+  // URL normalizes the address much like the browser does.
   let host = url.hostname.toLowerCase();
 
-  // Dla IPv6 usuwamy nawiasy z wyświetlanego hosta.
+  // For IPv6 we remove the brackets from the displayed host.
   if (host.startsWith("[") && host.endsWith("]")) {
     host = host.slice(1, -1);
   }
@@ -194,7 +194,7 @@ export function analyzeUrl(input: unknown): AnalysisResult {
         /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/.test(label)
       );
 
-    if (!valid) return invalid("Niepoprawna nazwa hosta.");
+    if (!valid) return invalid("The host name is not valid.");
   }
 
   const signals: Signal[] = isIp ? [] : analyzeBrand(host);
@@ -203,15 +203,15 @@ export function analyzeUrl(input: unknown): AnalysisResult {
     signals.push({
       code: "ip_address_host",
       message:
-        "Adres używa numeru IP zamiast domeny. " +
-        "Może to być także poprawna usługa lokalna."
+        "The address uses an IP number instead of a domain. " +
+        "It can also be a normal local service."
     });
   }
 
   if (url.protocol === "http:") {
     signals.push({
       code: "http_address",
-      message: "Adres używa HTTP zamiast HTTPS."
+      message: "The address uses HTTP instead of HTTPS."
     });
   }
 
@@ -219,8 +219,8 @@ export function analyzeUrl(input: unknown): AnalysisResult {
     signals.push({
       code: "userinfo_in_url",
       message:
-        "Adres zawiera dane przed znakiem @. " +
-        "Sprawdź właściwy host."
+        "The address has some text before the @ sign. " +
+        "Check the real host."
     });
   }
 

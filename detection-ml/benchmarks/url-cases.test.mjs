@@ -14,7 +14,7 @@ assert.ok(Array.isArray(cases) && cases.length > 0);
 assert.equal(
   new Set(cases.map(item => item.name)).size,
   cases.length,
-  "Nazwy przypadków muszą być unikalne"
+  "Case names must be unique"
 );
 
 for (const example of cases) {
@@ -24,13 +24,13 @@ for (const example of cases) {
     assert.equal(
       result.status,
       example.status,
-      "Nieoczekiwany status"
+      "Unexpected status"
     );
 
     assert.equal(
       result.hostname,
       example.hostname,
-      "Nieoczekiwany host"
+      "Unexpected host"
     );
 
     const actualCodes = result.signals
@@ -40,7 +40,7 @@ for (const example of cases) {
     assert.deepEqual(
       actualCodes,
       [...example.codes].sort(),
-      "Inny zestaw wskazówek niż oczekiwany"
+      "Different set of signals than expected"
     );
 
     if (result.status === "invalid_input") {

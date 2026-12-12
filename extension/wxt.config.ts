@@ -4,7 +4,7 @@ import { defineConfig } from 'wxt';
 export default defineConfig({
   manifest: {
     name: 'Phishing AI Guard',
-    description: 'Lokalna analiza stron pod kątem phishingu.',
+    description: 'Checks web pages for signs of phishing, right in your browser.',
     // activeTab: access to the current tab's URL only after the user clicks
     // the extension icon. No access to history or other tabs.
     // scripting: lets us run a small read-only function on that tab

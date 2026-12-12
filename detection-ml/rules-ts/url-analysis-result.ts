@@ -10,7 +10,7 @@ const severityRank: Record<RiskLevel, number> = {
   HIGH: 2
 };
 
-// LOW przy braku ostrzeżeń nie potwierdza bezpieczeństwa.
+// LOW with no warnings does not mean the page is safe.
 export function analyzeUrlResult(input: unknown): AnalysisResult {
   const result = analyzeUrlWarnings(input);
 
@@ -20,7 +20,7 @@ export function analyzeUrlResult(input: unknown): AnalysisResult {
   ) {
     return {
       ok: false,
-      error: result.message ?? "Niepoprawny adres"
+      error: result.message ?? "The address is not valid"
     };
   }
 
@@ -34,7 +34,7 @@ export function analyzeUrlResult(input: unknown): AnalysisResult {
   } catch {
     return {
       ok: false,
-      error: "Nie udało się odczytać adresu"
+      error: "Could not read the address"
     };
   }
 
