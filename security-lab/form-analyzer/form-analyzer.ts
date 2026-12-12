@@ -73,6 +73,11 @@ export function analyzeForms(
     const rawAction = form.action?.trim() || page.href;
     const details = { formIndex, method };
 
+    // Formularz bez method i bez action zwykle wysyła JavaScript.
+    // Nie wiemy wtedy, jak idzie hasło, więc nie ostrzegamy o GET.
+    const handledByScript =
+      form.method.trim() === "" && !form.action?.trim();
+
     let action: URL | null = null;
     try {
       action = new URL(rawAction, page.href);
@@ -129,7 +134,7 @@ export function analyzeForms(
       }
     }
 
-    if (method === "GET") {
+    if (method === "GET" && !handledByScript) {
       warnings.push({
         code: "password_sent_via_get",
         category: "form",
