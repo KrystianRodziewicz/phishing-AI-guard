@@ -14,12 +14,15 @@ It looks at the address and tells you if something is off, for example:
 - a real brand name stuck inside someone else's domain, like `demobank.example.evil.test`
 - `@` in the address, an IP address instead of a name, or plain HTTP
 
+When you check an open tab, it also looks inside the page for:
+
+- password forms that send your password over HTTP, to another site or in the address
+- hidden text that tries to give orders to AI assistants
+
 Every warning comes with a short explanation, and you get an overall risk: LOW, MEDIUM or HIGH.
 
 ## What we're still working on
 
-- checking login forms and hidden prompts for AI on the page
-  (the code is ready in `security-lab/`, we still need to plug it into the popup)
 - an education mode that explains each warning in simple words
 - local history of checked pages
 - comparing our rules with an ML model
