@@ -13,18 +13,18 @@ import { getPageWarnings, mergeWarnings } from '../../lib/page-checks';
 const app = document.querySelector<HTMLDivElement>('#app');
 
 if (!app) {
-  throw new Error('Nie znaleziono elementu app');
+  throw new Error('App element not found');
 }
 
 app.innerHTML = `
   <main>
     <h1>Phishing AI Guard</h1>
-    <p>Wstępna analiza strony: adres, formularze i ukryty tekst</p>
+    <p>A quick check of the address, forms and hidden text</p>
 
-    <button id="check-tab" type="button">Sprawdź tę stronę</button>
+    <button id="check-tab" type="button">Check this page</button>
 
     <form id="check-form">
-      <label for="address">Albo wklej adres do sprawdzenia</label>
+      <label for="address">Or paste an address to check</label>
       <input
         id="address"
         type="text"
@@ -33,7 +33,7 @@ app.innerHTML = `
         spellcheck="false"
         required
       />
-      <button type="submit" class="secondary">Sprawdź adres</button>
+      <button type="submit" class="secondary">Check address</button>
     </form>
 
     <section
@@ -44,9 +44,9 @@ app.innerHTML = `
     ></section>
 
     <p class="note">
-      Analiza działa lokalnie na podstawie prostych reguł
-      Obecna lista marek zawiera tylko fikcyjny DemoBank
-      Brak wskazówek nie potwierdza bezpieczeństwa
+      The check runs in your browser and uses simple rules.
+      For now the brand list has only DemoBank, a made up bank.
+      No warnings does not mean the page is safe.
     </p>
   </main>
 `;
@@ -57,7 +57,7 @@ const output = document.querySelector<HTMLElement>('#result');
 const tabButton = document.querySelector<HTMLButtonElement>('#check-tab');
 
 if (!form || !input || !output || !tabButton) {
-  throw new Error('Nie znaleziono elementów formularza');
+  throw new Error('Form elements not found');
 }
 
 const addressInput = input;
@@ -76,18 +76,18 @@ function showMessage(title: string, text: string): void {
 }
 
 const riskLabels: Record<RiskLevel, string> = {
-  LOW: 'Niskie ryzyko',
-  MEDIUM: 'Średnie ryzyko',
-  HIGH: 'Wysokie ryzyko',
+  LOW: 'Low risk',
+  MEDIUM: 'Medium risk',
+  HIGH: 'High risk',
 };
 
 // Where the warning comes from, shown next to its title.
 const categoryLabels: Record<WarningCategory, string> = {
-  domain: 'Adres',
-  brand_mismatch: 'Adres',
-  form: 'Formularz',
-  prompt_injection: 'Ukryty tekst',
-  ml_model: 'Model ML',
+  domain: 'Address',
+  brand_mismatch: 'Address',
+  form: 'Form',
+  prompt_injection: 'Hidden text',
+  ml_model: 'ML model',
 };
 
 function renderWarning(warning: AnalysisWarning): HTMLLIElement {
@@ -110,7 +110,7 @@ function renderWarning(warning: AnalysisWarning): HTMLLIElement {
   if (brand !== undefined) {
     const detail = document.createElement('p');
     detail.className = 'note';
-    detail.textContent = `Marka: ${String(brand)}`;
+    detail.textContent = `Brand: ${String(brand)}`;
     item.append(detail);
   }
 
@@ -119,7 +119,7 @@ function renderWarning(warning: AnalysisWarning): HTMLLIElement {
 
 function renderResult(result: AnalysisResult): void {
   if (!result.ok) {
-    showMessage('Nie udało się sprawdzić adresu', result.error);
+    showMessage('Could not check the address', result.error);
     return;
   }
 
@@ -135,15 +135,15 @@ function renderResult(result: AnalysisResult): void {
     : 'risk risk-none';
   badge.textContent = hasWarnings
     ? riskLabels[result.riskLevel]
-    : 'Brak wskazówek';
+    : 'No warnings';
 
   const heading = document.createElement('h2');
   heading.textContent = hasWarnings
-    ? 'Znaleziono wskazówki wymagające sprawdzenia'
-    : 'Brak wskazówek z obecnych reguł';
+    ? 'Found something you should check'
+    : 'Our rules found nothing';
 
   const address = document.createElement('p');
-  address.textContent = `Sprawdzony adres: ${result.url}`;
+  address.textContent = `Checked address: ${result.url}`;
 
   resultPanel.append(badge, heading, address);
 
@@ -157,8 +157,8 @@ function renderResult(result: AnalysisResult): void {
     const note = document.createElement('p');
     note.className = 'note';
     note.textContent = hasWarnings
-      ? 'Niskie ryzyko nie potwierdza, że strona jest bezpieczna.'
-      : 'Brak wskazówek nie potwierdza, że strona jest bezpieczna.';
+      ? 'Low risk does not mean the page is safe.'
+      : 'No warnings does not mean the page is safe.';
     resultPanel.append(note);
   }
 }
@@ -209,24 +209,24 @@ function renderPageInfo(info: PageInfo | null): void {
   box.className = 'page-info';
 
   const heading = document.createElement('h3');
-  heading.textContent = 'Co strona mówi o sobie';
+  heading.textContent = 'What the page says about itself';
   box.append(heading);
 
   if (!info) {
     const message = document.createElement('p');
-    message.textContent = 'Nie udało się odczytać tej strony.';
+    message.textContent = 'Could not read this page.';
     box.append(message);
     resultPanel.append(box);
     return;
   }
 
   const title = document.createElement('p');
-  title.textContent = `Tytuł: ${info.title || '(brak tytułu)'}`;
+  title.textContent = `Title: ${info.title || '(no title)'}`;
 
   const siteName = document.createElement('p');
   siteName.textContent = info.siteName
-    ? `Nazwa firmy: ${info.siteName}`
-    : 'Nazwa firmy: strona jej nie podaje';
+    ? `Company name: ${info.siteName}`
+    : 'Company name: the page does not give one';
 
   box.append(title, siteName);
   resultPanel.append(box);
@@ -249,17 +249,17 @@ checkTabButton.addEventListener('click', async () => {
 
     if (!tab) {
       showMessage(
-        'Nie udało się odczytać adresu',
-        'Przeglądarka nie udostępniła adresu tej karty.',
+        'Could not read the address',
+        'The browser did not share the address of this tab.',
       );
       return;
     }
 
     if (!isWebPageUrl(tab.url)) {
       showMessage(
-        'Tej strony nie sprawdzamy',
-        'To strona wewnętrzna przeglądarki albo plik z dysku. ' +
-          'Sprawdzamy tylko strony internetowe (http i https).',
+        'We do not check this page',
+        'This is a browser page or a file from your disk. ' +
+          'We only check websites (http and https).',
       );
       return;
     }
@@ -269,15 +269,15 @@ checkTabButton.addEventListener('click', async () => {
 
     if (result.ok && pageWarnings === null) {
       showNote(
-        'Nie udało się sprawdzić formularzy i ukrytego tekstu na tej stronie.',
+        'Could not check forms and hidden text on this page.',
       );
     }
 
     await showPageInfo(tab.id);
   } catch {
     showMessage(
-      'Nie udało się odczytać adresu',
-      'Spróbuj zamknąć i ponownie otworzyć okienko rozszerzenia.',
+      'Could not read the address',
+      'Try to close the extension popup and open it again.',
     );
   } finally {
     checkTabButton.disabled = false;
@@ -290,8 +290,8 @@ form.addEventListener('submit', (event) => {
 
   if (result.ok) {
     showNote(
-      'Sprawdzono tylko adres. Formularze i ukryty tekst sprawdza ' +
-        'przycisk „Sprawdź tę stronę” na otwartej karcie.',
+      'Only the address was checked. To check forms and hidden text, ' +
+        'open the page and click "Check this page".',
     );
   }
 });

@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { analyzeUrlWarnings } from "./url-warning-adapter.ts";
 
-test("Oficjalna domena nie tworzy ostrzeżeń", () => {
+test("The official domain gives no warnings", () => {
   const result = analyzeUrlWarnings(
     "https://demobank.example"
   );
@@ -11,7 +11,7 @@ test("Oficjalna domena nie tworzy ostrzeżeń", () => {
   assert.deepEqual(result.warnings, []);
 });
 
-test("Literówka dostaje kategorię brand_mismatch", () => {
+test("A typo gets the brand_mismatch category", () => {
   const result = analyzeUrlWarnings(
     "https://demobnak.example"
   );
@@ -30,7 +30,7 @@ test("Literówka dostaje kategorię brand_mismatch", () => {
   );
 });
 
-test("Każda obecna reguła ma mapowanie", () => {
+test("Every current rule has a mapping", () => {
   const cases = [
     ["http://example.com", "http_address", "domain"],
     ["https://127.0.0.1", "ip_address_host", "domain"],
@@ -59,7 +59,7 @@ test("Każda obecna reguła ma mapowanie", () => {
   }
 });
 
-test("Dwie wskazówki mają osobne identyfikatory", () => {
+test("Two warnings have separate codes", () => {
   const result = analyzeUrlWarnings(
     "http://127.0.0.1/login"
   );
@@ -71,7 +71,7 @@ test("Dwie wskazówki mają osobne identyfikatory", () => {
   );
 });
 
-test("Błędny adres zachowuje status błędu", () => {
+test("An invalid address keeps the error status", () => {
   const result = analyzeUrlWarnings(
     "https://example..com"
   );
@@ -81,7 +81,7 @@ test("Błędny adres zachowuje status błędu", () => {
   assert.deepEqual(result.warnings, []);
 });
 
-test("Ostrzeżenia nie zawierają danych logowania", () => {
+test("Warnings have no login data", () => {
   const result = analyzeUrlWarnings(
     "https://user:secret@demo.example/login?token=private"
   );

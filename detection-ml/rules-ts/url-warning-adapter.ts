@@ -7,33 +7,33 @@ type WarningDefinition = Pick<
   "category" | "severity" | "title"
 >;
 
-// Wstępne poziomy ważności do uzgodnienia z zespołem.
-// Nie oznaczają prawdopodobieństwa phishingu.
+// First severity levels, to be agreed with the team.
+// They do not mean the probability of phishing.
 const definitions: Record<Signal["code"], WarningDefinition> = {
   http_address: {
     category: "domain",
     severity: "LOW",
-    title: "Adres używa HTTP"
+    title: "The address uses HTTP"
   },
   ip_address_host: {
     category: "domain",
     severity: "LOW",
-    title: "Adres IP zamiast domeny"
+    title: "IP address instead of a domain"
   },
   userinfo_in_url: {
     category: "domain",
     severity: "MEDIUM",
-    title: "Dane przed znakiem @"
+    title: "Text before the @ sign"
   },
   brand_name_outside_official_domain: {
     category: "brand_mismatch",
     severity: "MEDIUM",
-    title: "Nazwa marki poza domeną z listy"
+    title: "Brand name in a foreign domain"
   },
   brand_typo_candidate: {
     category: "brand_mismatch",
     severity: "MEDIUM",
-    title: "Możliwa literówka w nazwie marki"
+    title: "Possible typo in a brand name"
   }
 };
 
@@ -44,7 +44,7 @@ signal: Signal, hostname: string | null, index: number,
 
   if (!definition) {
     throw new Error(
-      `Brak mapowania dla wskazówki: ${signal.code}`
+      `No mapping for signal: ${signal.code}`
     );
   }
 

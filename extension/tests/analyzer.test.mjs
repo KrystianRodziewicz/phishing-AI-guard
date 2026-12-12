@@ -27,7 +27,7 @@ const examples = [
 ];
 
 for (const [address, host, expectedCodes] of examples) {
-  test("Analiza: " + address, () => {
+  test("Analysis: " + address, () => {
     const result = analyzeUrl(address);
     assert.equal(result.hostname, host);
     assert.equal(
@@ -49,7 +49,7 @@ const typos = {
 };
 
 for (const [name, kind] of Object.entries(typos)) {
-  test("Literówka: " + name, () => {
+  test("Typo: " + name, () => {
     const result = analyzeUrl("https://" + name + ".example");
     const signal = result.signals.find(
       item => item.code === "brand_typo_candidate"
@@ -72,7 +72,7 @@ const invalidInputs = [
 ];
 
 for (const input of invalidInputs) {
-  test("Błędne dane: " + JSON.stringify(input), () => {
+  test("Invalid input: " + JSON.stringify(input), () => {
     const result = analyzeUrl(input);
     assert.equal(result.status, "invalid_input");
     assert.equal(result.hostname, null);
@@ -80,7 +80,7 @@ for (const input of invalidInputs) {
   });
 }
 
-test("Zwykły sklep nie dostaje ostrzeżenia o marce", () => {
+test("A normal shop gets no brand warning", () => {
   assert.deepEqual(
     analyzeUrl("https://bookshop.example").signals,
     []

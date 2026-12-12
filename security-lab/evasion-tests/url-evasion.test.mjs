@@ -9,12 +9,12 @@ const cases = JSON.parse(
 
 const statuses = ["signals_found", "no_signals_found", "invalid_input"];
 
-test("Lista przypadków jest poprawna", () => {
+test("The list of cases is valid", () => {
   assert.ok(Array.isArray(cases) && cases.length > 0);
   assert.equal(
     new Set(cases.map(item => item.name)).size,
     cases.length,
-    "Nazwy przypadków muszą być unikalne"
+    "Case names must be unique"
   );
 
   for (const item of cases) {
@@ -24,24 +24,24 @@ test("Lista przypadków jest poprawna", () => {
   }
 });
 
-// Próby, które analizator dziś łapie. Pilnują, żeby tak zostało.
+// Tricks the analyzer catches today. These tests keep it that way.
 for (const item of cases.filter(item => !item.knownGap)) {
   test(item.name, () => {
     assert.equal(analyzeUrl(item.url).status, item.expected, item.url);
   });
 }
 
-// Znane luki. Pokazują, co analizator powinien robić.
-// Jako "todo" nie blokują CI.
+// Known gaps. They show what the analyzer should do.
+// They are marked as "todo", so they do not block CI.
 for (const item of cases.filter(item => item.knownGap)) {
-  test(item.name, { todo: "znana luka, opis w README" }, () => {
+  test(item.name, { todo: "known gap, see README" }, () => {
     assert.equal(analyzeUrl(item.url).status, item.expected, item.url);
   });
 }
 
-// Gdy ktoś naprawi lukę, ten test o tym powie,
-// żeby lista w JSON i README zostały aktualne.
-test("Lista znanych luk jest aktualna", () => {
+// When someone fixes a gap, this test will say so,
+// so the JSON list and the README stay up to date.
+test("The list of known gaps is up to date", () => {
   const fixed = cases
     .filter(item => item.knownGap)
     .filter(item => analyzeUrl(item.url).status === item.expected)
@@ -50,7 +50,7 @@ test("Lista znanych luk jest aktualna", () => {
   assert.deepEqual(
     fixed,
     [],
-    "Te luki są już naprawione. Zmień im knownGap na false: " +
+    "These gaps are already fixed. Set their knownGap to false: " +
       fixed.join(", ")
   );
 });

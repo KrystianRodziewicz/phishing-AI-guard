@@ -1,69 +1,69 @@
 [
   {
-    "name": "Oficjalna domena",
+    "name": "Official domain",
     "url": "https://demobank.example",
     "status": "no_signals_found",
     "hostname": "demobank.example",
     "codes": []
   },
   {
-    "name": "Oficjalna subdomena",
+    "name": "Official subdomain",
     "url": "https://login.demobank.example",
     "status": "no_signals_found",
     "hostname": "login.demobank.example",
     "codes": []
   },
   {
-    "name": "Marka w obcej domenie",
+    "name": "Brand in a foreign domain",
     "url": "https://demobank.example.other.example",
     "status": "signals_found",
     "hostname": "demobank.example.other.example",
     "codes": ["brand_name_outside_official_domain"]
   },
   {
-    "name": "Myslnik nie tworzy oficjalnej subdomeny",
+    "name": "A hyphen does not make an official subdomain",
     "url": "https://login-demobank.example",
     "status": "signals_found",
     "hostname": "login-demobank.example",
     "codes": ["brand_name_outside_official_domain"]
   },
   {
-    "name": "Marka tylko w sciezce",
+    "name": "Brand only in the path",
     "url": "https://other.example/demobank",
     "status": "no_signals_found",
     "hostname": "other.example",
     "codes": []
   },
   {
-    "name": "Zamienione sasiednie litery",
+    "name": "Swapped neighbouring letters",
     "url": "https://demobnak.example",
     "status": "signals_found",
     "hostname": "demobnak.example",
     "codes": ["brand_typo_candidate"]
   },
   {
-    "name": "Brak jednej litery",
+    "name": "One letter missing",
     "url": "https://demobnk.example",
     "status": "signals_found",
     "hostname": "demobnk.example",
     "codes": ["brand_typo_candidate"]
   },
   {
-    "name": "Dodatkowa litera",
+    "name": "One extra letter",
     "url": "https://demobbank.example",
     "status": "signals_found",
     "hostname": "demobbank.example",
     "codes": ["brand_typo_candidate"]
   },
   {
-    "name": "Podmieniona litera",
+    "name": "One letter replaced",
     "url": "https://demobonk.example",
     "status": "signals_found",
     "hostname": "demobonk.example",
     "codes": ["brand_typo_candidate"]
   },
   {
-    "name": "Zwykly sklep",
+    "name": "Normal shop",
     "url": "https://bookshop.example",
     "status": "no_signals_found",
     "hostname": "bookshop.example",
@@ -77,35 +77,35 @@
     "codes": ["http_address"]
   },
   {
-    "name": "IP i HTTP jednoczesnie",
+    "name": "IP and HTTP together",
     "url": "http://127.0.0.1/login",
     "status": "signals_found",
     "hostname": "127.0.0.1",
     "codes": ["ip_address_host", "http_address"]
   },
   {
-    "name": "Wlasciwy host po znaku @",
+    "name": "Real host after the @ sign",
     "url": "https://bank.example@demo.example/login",
     "status": "signals_found",
     "hostname": "demo.example",
     "codes": ["userinfo_in_url"]
   },
   {
-    "name": "Wielkie litery i koncowa kropka",
+    "name": "Capital letters and a dot at the end",
     "url": "https://DEMOBANK.EXAMPLE.",
     "status": "no_signals_found",
     "hostname": "demobank.example",
     "codes": []
   },
   {
-    "name": "Dwie kropki w domenie",
+    "name": "Two dots in the domain",
     "url": "https://example..com",
     "status": "invalid_input",
     "hostname": null,
     "codes": []
   },
   {
-    "name": "Nieobslugiwany protokol",
+    "name": "Protocol that is not supported",
     "url": "ftp://example.com",
     "status": "invalid_input",
     "hostname": null,

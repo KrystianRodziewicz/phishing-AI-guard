@@ -1,69 +1,69 @@
-# Oszukiwanie analizatora adresów
+# Fooling the URL analyzer
 
-Sprawdzam, czy da się podrobić adres DemoBank tak, żeby analizator
-z `extension/lib/url-analyzer.ts` nic nie zauważył.
-Używam tylko domen `.example` i `.test` oraz zmyślonego DemoBanku.
+Here we check if someone can fake the DemoBank address so well that the analyzer
+in `extension/lib/url-analyzer.ts` notices nothing.
+We use only `.example` and `.test` domains and DemoBank, a made up bank.
 
-Przypadki są w `url-evasion-cases.json`, a test w `url-evasion.test.mjs`.
+The cases are in `url-evasion-cases.json` and the test is in `url-evasion.test.mjs`.
 
 ```
 node --experimental-strip-types --test security-lab/evasion-tests/url-evasion.test.mjs
 ```
 
-## Jak czytać test
+## How to read the test
 
-- `knownGap: false` to próba, którą analizator dziś łapie.
-  Zwykły test pilnuje, żeby tak zostało.
-- `knownGap: true` to znana luka. Test ma znacznik `todo`,
-  więc pokazuje problem, ale nie blokuje CI.
-- Gdy ktoś naprawi lukę, test "Lista znanych luk jest aktualna"
-  napisze, którą. Wtedy wystarczy zmienić jej `knownGap` na `false`.
+- `knownGap: false` is a case the analyzer gets right today.
+  A normal test makes sure it stays that way.
+- `knownGap: true` is a known gap. The test is marked as `todo`,
+  so it shows the problem but does not block CI.
+- When someone fixes a gap, the test "The list of known gaps is up to date"
+  says which one. Then change its `knownGap` to `false`.
 
-## Znalezione luki (stan z 2026-12-10)
+## Gaps we found (2026-12-10)
 
-| Adres | Sztuczka | Dlaczego przechodzi |
+| Address | Trick | Why it works |
 |---|---|---|
-| `demo-bank.example` | myślnik w nazwie | host jest dzielony na części po `.` i `-`, a żadna część nie przypomina `demobank` |
-| `demo.bank.example` | kropka w nazwie | to samo co wyżej |
-| `d.e.m.o.b.a.n.k.example` | kropka po każdej literze | to samo co wyżej |
-| `dem0b4nk.example` | 0 zamiast o, 4 zamiast a | literówka liczy tylko jedną zmianę |
-| `d3m0bank.example` | 3 zamiast e, 0 zamiast o | jak wyżej |
-| `dernobank.example` | rn wygląda jak m | dwie litery zamiast jednej to więcej niż jedna zmiana |
-| `clemobank.example` | cl wygląda jak d | jak wyżej |
-| `dеmоbаnk.example` (cyrylica) | trzy litery cyrylicą | punycode `xn--dmbnk-6ve6a3e` nie przypomina nazwy marki |
-| `dmeobnak.example` | dwie przestawione pary | literówka liczy tylko jedną zamianę |
-| `dem0-bank.example` | cyfra i myślnik | obie sztuczki naraz |
-| `login-secure.evil.test/demobank/login` | marka w ścieżce | analizator patrzy tylko na host, tak jest z założenia |
+| `demo-bank.example` | hyphen in the name | the host is split at `.` and `-`, and no part looks like `demobank` |
+| `demo.bank.example` | dot in the name | same as above |
+| `d.e.m.o.b.a.n.k.example` | dot after every letter | same as above |
+| `dem0b4nk.example` | 0 for o, 4 for a | the typo check allows only one change |
+| `d3m0bank.example` | 3 for e, 0 for o | same as above |
+| `dernobank.example` | rn looks like m | two letters for one is more than one change |
+| `clemobank.example` | cl looks like d | same as above |
+| `dеmоbаnk.example` (Cyrillic) | three Cyrillic letters | the punycode `xn--dmbnk-6ve6a3e` does not look like the brand |
+| `dmeobnak.example` | two pairs of letters swapped | the typo check allows only one swap |
+| `dem0-bank.example` | digit and hyphen | both tricks at once |
+| `login-secure.evil.test/demobank/login` | brand in the path | the analyzer looks only at the host, this is by design |
 
-Ciekawostka: `dеmobank.example` z jedną literą cyrylicą jest wykrywany,
-ale przypadkiem. Punycode to `xn--dmobank-7gg`, a `dmobank` to `demobank`
-bez jednej litery.
+Fun fact: `dеmobank.example` with one Cyrillic letter is detected,
+but only by luck. Its punycode is `xn--dmobank-7gg`, and `dmobank`
+is `demobank` without one letter.
 
-## Pomysły na poprawki
+## Ideas for fixes
 
-1. **Sklejanie części hosta.** Przed porównaniem usunąć `-` i `.`
-   z nazwy przed główną domeną (`demo-bank` daje `demobank`).
-   Łapie trzy pierwsze luki i `dem0-bank` razem z punktem 2.
-2. **Zamiana podobnych znaków przed porównaniem.** `0` na `o`, `4` na `a`,
-   `3` na `e`, `1` na `l`, `rn` na `m`, `cl` na `d`, `vv` na `w`.
-   PR #10 robi to dla `0` i `4`, ale nie jest jeszcze podpięty
-   pod analizator. Po podpięciu złapie `dem0b4nk`, a `d3m0bank` nadal nie.
-3. **Cyrylica przed punycode.** Zamienić litery cyrylicy, które wyglądają
-   jak łacińskie (`а е о р с х`), i dopiero wtedy porównać z marką.
-   Druga opcja: ostrzegać zawsze, gdy host miesza alfabety.
-4. **Odległość edycyjna zamiast jednej zmiany.** Dopuścić dwie zmiany
-   dla nazw od 8 liter. Łapie `dmeobnak`. Trzeba sprawdzić,
-   czy nie daje fałszywych alarmów na zwykłych domenach.
-5. **Marka w ścieżce** może dać słabą wskazówkę LOW, ale tylko gdy
-   w tym samym adresie jest też inny sygnał. Sama ścieżka to za mało.
+1. **Join the parts of the host.** Remove `-` and `.` from the name
+   before the main domain and then compare (`demo-bank` becomes `demobank`).
+   This catches the first three gaps, and `dem0-bank` together with point 2.
+2. **Replace similar characters before comparing.** `0` with `o`, `4` with `a`,
+   `3` with `e`, `1` with `l`, `rn` with `m`, `cl` with `d`, `vv` with `w`.
+   PR #10 does this for `0` and `4`, but the analyzer does not use it yet.
+   When it does, it will catch `dem0b4nk`, but still not `d3m0bank`.
+3. **Check Cyrillic before punycode.** Replace Cyrillic letters that look
+   like Latin ones (`а е о р с х`) and only then compare with the brand.
+   Another option: always warn when a host mixes alphabets.
+4. **Allow more than one change.** Accept two changes for names with
+   8 letters or more. This catches `dmeobnak`. We need to check that
+   it does not give false alarms on normal domains.
+5. **Brand in the path** could give a weak LOW hint, but only together
+   with another signal. The path alone is not enough.
 
-## Co analizator robi dobrze
+## What the analyzer does well
 
-Łapie jedną podmienioną albo dopisaną literę, wielkie litery,
-prawdziwą domenę przed obcą (`demobank.example.evil.test`),
-zakodowaną kropkę `%2e`, prawdziwą domenę przed `@`
-oraz adres IP zapisany jako liczba, szesnastkowo albo jako IPv6.
+It catches one replaced or added letter, capital letters,
+the real domain before a foreign one (`demobank.example.evil.test`),
+an encoded dot `%2e`, the real domain before `@`,
+and an IP address written as a number, in hex or as IPv6.
 
-Adresy z literami pełnej szerokości, chińską kropką `。` albo kropką
-na końcu przeglądarka i tak zamienia na `demobank.example`.
-To prawdziwa domena, więc brak ostrzeżenia jest tu poprawny.
+The browser changes full width letters, the Chinese full stop `。`
+and a dot at the end to `demobank.example`.
+That is the real domain, so no warning is correct here.

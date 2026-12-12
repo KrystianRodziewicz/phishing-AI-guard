@@ -8,7 +8,7 @@ function success(input) {
   return result;
 }
 
-test("Poprawny adres zwraca pelny wynik", () => {
+test("A valid address returns the full result", () => {
   const result = success("https://example.com");
 
   assert.equal(result.url, "https://example.com/");
@@ -21,7 +21,7 @@ test("Poprawny adres zwraca pelny wynik", () => {
   );
 });
 
-test("Bledne dane zwracaja ok false i komunikat", () => {
+test("Invalid input returns ok false and a message", () => {
   for (const input of [
     "",
     null,
@@ -42,26 +42,26 @@ test("Bledne dane zwracaja ok false i komunikat", () => {
   }
 });
 
-test("Adres bez protokolu jest normalizowany", () => {
+test("An address without a protocol is normalized", () => {
   const result = success("example.com");
   assert.equal(result.url, "https://example.com/");
 });
 
-test("MEDIUM ma pierwszenstwo przed LOW", () => {
+test("MEDIUM wins over LOW", () => {
   const result = success("http://demobnak.example");
 
   assert.equal(result.riskLevel, "MEDIUM");
   assert.equal(result.warnings.length, 2);
 });
 
-test("Dwie wskazowki LOW nie tworza HIGH", () => {
+test("Two LOW warnings do not make HIGH", () => {
   const result = success("http://127.0.0.1/login");
 
   assert.equal(result.riskLevel, "LOW");
   assert.equal(result.warnings.length, 2);
 });
 
-test("Details zawiera marke spoza oficjalnej domeny", () => {
+test("Details contain the brand outside its official domain", () => {
   const result = success(
     "https://login-demobank.example"
   );
@@ -78,7 +78,7 @@ test("Details zawiera marke spoza oficjalnej domeny", () => {
   );
 });
 
-test("Details wyjasnia rodzaj literowki", () => {
+test("Details explain the kind of typo", () => {
   const result = success("https://demobnak.example");
 
   const warning = result.warnings.find(
@@ -91,7 +91,7 @@ test("Details wyjasnia rodzaj literowki", () => {
   assert.equal(warning.details.typoType, "transposition");
 });
 
-test("Wynik nie zawiera danych logowania z adresu", () => {
+test("The result has no login data from the address", () => {
   const result = success(
     "https://demoUser:demoSecret@demo.example/login"
   );
@@ -114,7 +114,7 @@ test("Wynik nie zawiera danych logowania z adresu", () => {
   assert.equal(warning.details.hostname, "demo.example");
 });
 
-test("Pelny wynik nie zawiera starego formatu", () => {
+test("The full result has no fields from the old format", () => {
   const result = success("https://example.com");
 
   for (const field of ["riskScore", "status", "signals"]) {
@@ -122,7 +122,7 @@ test("Pelny wynik nie zawiera starego formatu", () => {
   }
 });
 
-test("Wynik usuwa query i fragment z tokenami", () => {
+test("The result drops the query and fragment with tokens", () => {
   const cases = [
     "https://demo.example/reset?token=querySecret",
     "https://demo.example/reset#token=fragmentSecret",
@@ -153,17 +153,17 @@ test("Wynik usuwa query i fragment z tokenami", () => {
   );
 });
 
-test("Nietypowe bledne wejscia zwracaja kontrolowany blad", async (t) => {
+test("Unusual invalid input returns a controlled error", async (t) => {
   const cases = [
     ["undefined", undefined],
-    ["obiekt", {}],
-    ["tablica", []],
+    ["object", {}],
+    ["array", []],
     ["boolean", true],
-    ["sam protokol", "https://"],
-    ["bledny port", "https://example.com:99999"],
-    ["niezamkniety IPv6", "http://[::1"],
-    ["nowa linia w hoscie", "https://exam\nple.com"],
-    ["za dluga etykieta", `https://${"a".repeat(64)}.example`]
+    ["protocol only", "https://"],
+    ["wrong port", "https://example.com:99999"],
+    ["unclosed IPv6", "http://[::1"],
+    ["new line in the host", "https://exam\nple.com"],
+    ["label that is too long", `https://${"a".repeat(64)}.example`]
   ];
 
   for (const [name, input] of cases) {
