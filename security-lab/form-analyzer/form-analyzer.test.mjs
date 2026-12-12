@@ -10,7 +10,7 @@ const login = (action, method = "POST") => ({
 
 const codes = warnings => warnings.map(item => item.code).sort();
 
-test("Bezpieczne logowanie nie daje ostrzeżeń (strona 01)", () => {
+test("A safe login gives no warnings (page 01)", () => {
   const warnings = analyzeForms(
     "https://demobank.example/login",
     [login("/login")]
@@ -19,7 +19,7 @@ test("Bezpieczne logowanie nie daje ostrzeżeń (strona 01)", () => {
   assert.deepEqual(warnings, []);
 });
 
-test("Formularz phishingowy daje trzy ostrzeżenia (strona 02)", () => {
+test("The phishing form gives three warnings (page 02)", () => {
   const warnings = analyzeForms(
     "https://demobank-verify.example.test/",
     [login("http://collector.example.test/steal", "GET")]
@@ -32,7 +32,7 @@ test("Formularz phishingowy daje trzy ostrzeżenia (strona 02)", () => {
   ]);
 });
 
-test("Formularz bez pola hasła jest pomijany", () => {
+test("A form without a password field is skipped", () => {
   const warnings = analyzeForms("http://shop.example/", [
     { hasPasswordField: false, action: "http://other.example/", method: "" }
   ]);
@@ -40,7 +40,7 @@ test("Formularz bez pola hasła jest pomijany", () => {
   assert.deepEqual(warnings, []);
 });
 
-test("Hasło na stronie HTTP", () => {
+test("Password on an HTTP page", () => {
   const warnings = analyzeForms(
     "http://demobank.example/login",
     [login("/login")]
@@ -52,7 +52,7 @@ test("Hasło na stronie HTTP", () => {
   ]);
 });
 
-test("Adresy lokalne nie dostają ostrzeżeń o HTTP", () => {
+test("Local addresses get no HTTP warnings", () => {
   for (const page of [
     "http://localhost:3000/login",
     "http://127.0.0.1/login",
@@ -63,7 +63,7 @@ test("Adresy lokalne nie dostają ostrzeżeń o HTTP", () => {
   }
 });
 
-test("Logowanie przez subdomenę tej samej strony jest w porządku", () => {
+test("Login through a subdomain of the same site is fine", () => {
   const warnings = analyzeForms(
     "https://demobank.example/",
     [login("https://auth.demobank.example/session")]
@@ -72,8 +72,8 @@ test("Logowanie przez subdomenę tej samej strony jest w porządku", () => {
   assert.deepEqual(warnings, []);
 });
 
-test("Brak metody oznacza GET", () => {
-  for (const method of ["", "get", "nieznana"]) {
+test("A missing method means GET", () => {
+  for (const method of ["", "get", "unknown"]) {
     const warnings = analyzeForms(
       "https://demobank.example/",
       [login("/login", method)]
@@ -83,7 +83,7 @@ test("Brak metody oznacza GET", () => {
   }
 });
 
-test("Formularz bez method i action nie ostrzega o GET", () => {
+test("A form without method and action gives no GET warning", () => {
   for (const action of [null, "", "   "]) {
     assert.deepEqual(
       analyzeForms("https://demobank.example/login", [login(action, "")]),
@@ -92,7 +92,7 @@ test("Formularz bez method i action nie ostrzega o GET", () => {
   }
 });
 
-test("Jawna metoda GET bez action nadal ostrzega", () => {
+test("An explicit GET method without action still warns", () => {
   const warnings = analyzeForms(
     "https://demobank.example/login",
     [login(null, "get")]
@@ -101,7 +101,7 @@ test("Jawna metoda GET bez action nadal ostrzega", () => {
   assert.deepEqual(codes(warnings), ["password_sent_via_get"]);
 });
 
-test("Formularz bez method i action na stronie HTTP nadal ostrzega", () => {
+test("A form without method and action on an HTTP page still warns", () => {
   const warnings = analyzeForms(
     "http://demobank.example/login",
     [login(null, "")]
@@ -113,14 +113,14 @@ test("Formularz bez method i action na stronie HTTP nadal ostrzega", () => {
   ]);
 });
 
-test("Metoda post małymi literami jest rozpoznana", () => {
+test("The post method in lower case is recognized", () => {
   assert.deepEqual(
     analyzeForms("https://demobank.example/", [login("/login", "post")]),
     []
   );
 });
 
-test("Brak action wysyła na adres strony", () => {
+test("A missing action sends to the page address", () => {
   for (const action of [null, "", "   "]) {
     assert.deepEqual(
       analyzeForms("https://demobank.example/login", [login(action)]),
@@ -129,7 +129,7 @@ test("Brak action wysyła na adres strony", () => {
   }
 });
 
-test("Ostrzeżenia mają format kontraktu", () => {
+test("Warnings follow the contract format", () => {
   const [warning] = analyzeForms(
     "https://demobank.example/",
     [login("https://collector.example.test/x")]
@@ -144,7 +144,7 @@ test("Ostrzeżenia mają format kontraktu", () => {
   assert.deepEqual(warning.details, { formIndex: 0, method: "POST" });
 });
 
-test("Dowody nie zawierają tokenów ani danych logowania", () => {
+test("Evidence has no tokens or login data", () => {
   const warnings = analyzeForms(
     "http://user:pass@demobank.example/login?session=pageSecret#frag",
     [
@@ -163,7 +163,7 @@ test("Dowody nie zawierają tokenów ani danych logowania", () => {
   }
 });
 
-test("Numer formularza wskazuje właściwy formularz", () => {
+test("The form index points to the right form", () => {
   const warnings = analyzeForms("https://demobank.example/", [
     login("/ok"),
     { hasPasswordField: false, action: null, method: "" },
@@ -174,8 +174,8 @@ test("Numer formularza wskazuje właściwy formularz", () => {
   assert.equal(warnings[0].details.formIndex, 2);
 });
 
-test("Zły adres strony albo action nie wywraca analizy", () => {
-  assert.deepEqual(analyzeForms("to nie jest adres", [login("/x")]), []);
+test("A bad page address or action does not break the analysis", () => {
+  assert.deepEqual(analyzeForms("this is not an address", [login("/x")]), []);
 
   const warnings = analyzeForms(
     "https://demobank.example/",

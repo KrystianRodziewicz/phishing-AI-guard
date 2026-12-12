@@ -6,10 +6,10 @@ import type {
 export type FormSnapshot = PageAnalysisInput["forms"][number];
 
 /**
- * Uruchamiana na stronie, np. przez browser.scripting.executeScript.
- * Chrome kopiuje do strony tylko tę funkcję, więc nie może używać
- * niczego spoza niej.
- * Czyta wyłącznie strukturę formularzy. Nigdy nie czyta wartości pól.
+ * Runs inside the web page, e.g. through browser.scripting.executeScript.
+ * Chrome copies only this function into the page, so it must not use
+ * anything from outside it.
+ * Reads only the structure of forms. It never reads field values.
  */
 export function collectFormsInPage(): FormSnapshot[] {
   return Array.from(document.forms, form => ({
@@ -35,7 +35,7 @@ function isSameSite(a: string, b: string): boolean {
   return a === b || a.endsWith("." + b) || b.endsWith("." + a);
 }
 
-// Bez danych logowania, parametrów i fragmentu, bo tam bywają tokeny.
+// No login data, query or fragment, because tokens can be there.
 function safeAddress(url: URL): string {
   return url.protocol + "//" + url.host + url.pathname;
 }
@@ -43,14 +43,14 @@ function safeAddress(url: URL): string {
 function formMethod(raw: string): "GET" | "POST" | "DIALOG" {
   const method = raw.trim().toUpperCase();
   if (method === "POST" || method === "DIALOG") return method;
-  // Brak albo nieznana metoda oznacza w HTML metodę GET.
+  // In HTML a missing or unknown method means GET.
   return "GET";
 }
 
 /**
- * Sprawdza formularze z polem hasła.
- * Wynik to ostrzeżenia w formacie wspólnego kontraktu.
- * Ostrzeżenia nie potwierdzają phishingu.
+ * Checks forms that have a password field.
+ * Returns warnings in the shared contract format.
+ * Warnings do not prove phishing.
  */
 export function analyzeForms(
   pageUrl: string,
@@ -73,8 +73,8 @@ export function analyzeForms(
     const rawAction = form.action?.trim() || page.href;
     const details = { formIndex, method };
 
-    // Formularz bez method i bez action zwykle wysyła JavaScript.
-    // Nie wiemy wtedy, jak idzie hasło, więc nie ostrzegamy o GET.
+    // A form without method and action is usually sent by JavaScript.
+    // We can't tell how the password is sent, so we don't warn about GET.
     const handledByScript =
       form.method.trim() === "" && !form.action?.trim();
 
@@ -90,10 +90,10 @@ export function analyzeForms(
         code: "password_on_http_page",
         category: "form",
         severity: "HIGH",
-        title: "Hasło na stronie bez szyfrowania",
+        title: "Password on a page without encryption",
         explanation:
-          "Strona z polem hasła działa po HTTP. " +
-          "Wpisane hasło może przechwycić ktoś w tej samej sieci.",
+          "This page has a password field but uses HTTP. " +
+          "Someone in the same network can steal the password.",
         evidence: safeAddress(page),
         details
       });
@@ -105,10 +105,10 @@ export function analyzeForms(
           code: "password_sent_over_http",
           category: "form",
           severity: "HIGH",
-          title: "Hasło wysyłane bez szyfrowania",
+          title: "Password sent without encryption",
           explanation:
-            "Formularz wysyła dane po HTTP, więc hasło " +
-            "przechodzi przez sieć jawnym tekstem.",
+            "The form sends data over HTTP, so the password " +
+            "goes through the network as plain text.",
           evidence: safeAddress(action),
           details
         });
@@ -122,12 +122,12 @@ export function analyzeForms(
           code: "password_sent_to_other_site",
           category: "form",
           severity: "MEDIUM",
-          title: "Hasło wysyłane na inną domenę",
+          title: "Password sent to another domain",
           explanation:
-            "Formularz wysyła dane na " + action.hostname +
-            ", a strona to " + page.hostname + ". " +
-            "Tak działają też niektóre poprawne logowania, " +
-            "ale strony phishingowe często zbierają hasła na obcym serwerze.",
+            "The form sends data to " + action.hostname +
+            ", but the page is " + page.hostname + ". " +
+            "Some normal logins work this way too, " +
+            "but phishing pages often collect passwords on another server.",
           evidence: safeAddress(action),
           details
         });
@@ -139,10 +139,10 @@ export function analyzeForms(
         code: "password_sent_via_get",
         category: "form",
         severity: "HIGH",
-        title: "Hasło wysyłane w adresie",
+        title: "Password sent in the address",
         explanation:
-          "Formularz używa metody GET, więc hasło trafi do adresu, " +
-          "historii przeglądarki i logów serwera.",
+          "The form uses the GET method, so the password ends up in the address, " +
+          "the browser history and the server logs.",
         evidence: safeAddress(page),
         details
       });

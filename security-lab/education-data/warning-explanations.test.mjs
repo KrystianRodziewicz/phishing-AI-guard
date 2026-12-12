@@ -12,7 +12,7 @@ const explanations = JSON.parse(
   )
 );
 
-// Wywołuje wszystkie analizatory tak, żeby padł każdy kod ostrzeżenia.
+// Runs all analyzers so that every warning code shows up.
 function producedCodes() {
   const warnings = [];
 
@@ -37,24 +37,24 @@ function producedCodes() {
   return new Set(warnings.map(warning => warning.code));
 }
 
-test("Każdy kod ostrzeżenia ma wyjaśnienie", () => {
+test("Every warning code has an explanation", () => {
   const codes = producedCodes();
   assert.equal(codes.size, 11, [...codes].join(", "));
 
   for (const code of codes) {
-    assert.ok(explanations[code], "Brak wyjaśnienia dla " + code);
+    assert.ok(explanations[code], "No explanation for " + code);
   }
 });
 
-test("Nie ma wyjaśnień dla kodów, których nikt nie zwraca", () => {
+test("There are no explanations for codes nobody returns", () => {
   const codes = producedCodes();
 
   for (const code of Object.keys(explanations)) {
-    assert.ok(codes.has(code), "Nieużywany kod " + code);
+    assert.ok(codes.has(code), "Unused code " + code);
   }
 });
 
-test("Każde wyjaśnienie ma wszystkie pola", () => {
+test("Every explanation has all fields", () => {
   for (const [code, item] of Object.entries(explanations)) {
     for (const field of ["title", "whatItMeans", "howToCheck", "example"]) {
       assert.equal(typeof item[field], "string", code + "." + field);
@@ -63,7 +63,7 @@ test("Każde wyjaśnienie ma wszystkie pola", () => {
   }
 });
 
-test("Przykłady używają tylko bezpiecznych adresów", () => {
+test("Examples use only safe addresses", () => {
   for (const [code, item] of Object.entries(explanations)) {
     const hosts = item.example.match(/https?:\/\/[^\s/?#]+/g) ?? [];
 

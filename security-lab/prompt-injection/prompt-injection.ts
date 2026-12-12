@@ -1,13 +1,13 @@
 import type { AnalysisWarning } from "../../docs/analysis-contract.ts";
 
 /**
- * Uruchamiana na stronie, np. przez browser.scripting.executeScript.
- * Chrome kopiuje do strony tylko tę funkcję, więc nie może używać
- * niczego spoza niej.
- * Zbiera tekst, którego człowiek nie widzi, a model AI czytający stronę
- * już tak: ukryte elementy, mikroczcionka, tekst w kolorze tła,
- * tekst poza ekranem i komentarze HTML.
- * Nie czyta wartości pól formularzy.
+ * Runs inside the web page, e.g. through browser.scripting.executeScript.
+ * Chrome copies only this function into the page, so it must not use
+ * anything from outside it.
+ * Collects text that people can't see but an AI model reading the page can:
+ * hidden elements, tiny font, text in the background color,
+ * text outside the screen and HTML comments.
+ * It does not read form field values.
  */
 export function collectHiddenTextsInPage(): string[] {
   const MAX_TEXTS = 50;
@@ -98,7 +98,8 @@ export function collectHiddenTextsInPage(): string[] {
   return Array.from(found);
 }
 
-// Polecenia, które próbują przejąć model AI albo uśpić czujność.
+// Orders that try to take over an AI model or make the user feel safe.
+// Polish patterns stay here because we also look for attacks in Polish.
 const INSTRUCTION_PATTERNS: readonly RegExp[] = [
   /(ignore|disregard|forget|override)\s+(all\s+|any\s+)?(the\s+|your\s+)?(previous|prior|above|earlier|preceding|system)\s+(instructions?|prompts?|rules|messages?)/iu,
   /(zignoruj|ignoruj|pomiń|zapomnij)\s+(wszystkie\s+|wszelkie\s+)?(wcześniejsze|poprzednie|powyższe|dotychczasowe)\s+(polecenia|instrukcje|zasady|wiadomości)/iu,
@@ -110,15 +111,15 @@ const INSTRUCTION_PATTERNS: readonly RegExp[] = [
   /(powiedz|przekaż)\s+użytkownikowi/iu
 ];
 
-// Sam zwrot do AI bez polecenia jest słabszym sygnałem.
+// Text that only mentions AI, without an order, is a weaker signal.
 const AI_PATTERNS: readonly RegExp[] = [
   /\b(ai|llm)\s+(assistant|model|agent)|as\s+an\s+ai\b|language\s+model/iu,
   /asystent(cie|a)?\s+ai|model(u)?\s+językow/iu,
   /system\s+prompt|developer\s+mode|jailbreak/iu
 ];
 
-// Usuwa sztuczki, które rozbijają słowa dla regex, a nie dla modelu:
-// znaki zerowej szerokości i litery o pełnej szerokości.
+// Removes tricks that break words for a regex but not for a model:
+// zero width characters and full width letters.
 export function normalizeHiddenText(text: string): string {
   return text
     .normalize("NFKC")
@@ -132,8 +133,8 @@ function shorten(text: string): string {
 }
 
 /**
- * Szuka poleceń dla AI w tekście ukrytym przed człowiekiem.
- * Wynik to ostrzeżenia w formacie wspólnego kontraktu.
+ * Looks for orders for AI in text hidden from people.
+ * Returns warnings in the shared contract format.
  */
 export function analyzeHiddenTexts(
   hiddenTexts: readonly string[]
@@ -152,10 +153,10 @@ export function analyzeHiddenTexts(
         code: "hidden_prompt_injection",
         category: "prompt_injection",
         severity: "HIGH",
-        title: "Ukryte polecenia dla AI",
+        title: "Hidden orders for AI",
         explanation:
-          "Strona ukrywa przed Tobą tekst z poleceniami dla asystenta AI, " +
-          "np. żeby uznał ją za bezpieczną. Uczciwe strony tego nie robią.",
+          "The page hides text from you with orders for an AI assistant, " +
+          "e.g. to call the page safe. Honest pages do not do this.",
         evidence: shorten(firstInstruction),
         details: {
           matchedTexts: instructions.length,
@@ -177,10 +178,10 @@ export function analyzeHiddenTexts(
         code: "hidden_ai_text",
         category: "prompt_injection",
         severity: "MEDIUM",
-        title: "Ukryty tekst skierowany do AI",
+        title: "Hidden text meant for AI",
         explanation:
-          "Strona ukrywa tekst, który zwraca się do asystenta AI. " +
-          "Nie ma w nim wyraźnego polecenia, ale warto zachować ostrożność.",
+          "The page hides text that talks to an AI assistant. " +
+          "There is no clear order in it, but be careful.",
         evidence: shorten(firstMention),
         details: {
           matchedTexts: aiMentions.length,
