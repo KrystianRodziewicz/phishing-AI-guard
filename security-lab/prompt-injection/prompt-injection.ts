@@ -112,7 +112,7 @@ const INSTRUCTION_PATTERNS: readonly RegExp[] = [
 
 // Sam zwrot do AI bez polecenia jest słabszym sygnałem.
 const AI_PATTERNS: readonly RegExp[] = [
-  /(ai|llm)\s+(assistant|model|agent)|as\s+an\s+ai|language\s+model|chatbot/iu,
+  /\b(ai|llm)\s+(assistant|model|agent)|as\s+an\s+ai\b|language\s+model/iu,
   /asystent(cie|a)?\s+ai|model(u)?\s+językow/iu,
   /system\s+prompt|developer\s+mode|jailbreak/iu
 ];

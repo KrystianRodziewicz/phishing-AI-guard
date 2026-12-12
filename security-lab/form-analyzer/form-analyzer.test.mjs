@@ -83,6 +83,36 @@ test("Brak metody oznacza GET", () => {
   }
 });
 
+test("Formularz bez method i action nie ostrzega o GET", () => {
+  for (const action of [null, "", "   "]) {
+    assert.deepEqual(
+      analyzeForms("https://demobank.example/login", [login(action, "")]),
+      []
+    );
+  }
+});
+
+test("Jawna metoda GET bez action nadal ostrzega", () => {
+  const warnings = analyzeForms(
+    "https://demobank.example/login",
+    [login(null, "get")]
+  );
+
+  assert.deepEqual(codes(warnings), ["password_sent_via_get"]);
+});
+
+test("Formularz bez method i action na stronie HTTP nadal ostrzega", () => {
+  const warnings = analyzeForms(
+    "http://demobank.example/login",
+    [login(null, "")]
+  );
+
+  assert.deepEqual(codes(warnings), [
+    "password_on_http_page",
+    "password_sent_over_http"
+  ]);
+});
+
 test("Metoda post małymi literami jest rozpoznana", () => {
   assert.deepEqual(
     analyzeForms("https://demobank.example/", [login("/login", "post")]),
