@@ -1,0 +1,259 @@
+{
+  "created_at": "2026-12-11T08:49:57.961337+00:00",
+  "evaluation": "validation only",
+  "test_evaluated": false,
+  "label_mapping": "1 phishing / 0 legitimate",
+  "split_manifest_sha256": "51114c84a5750cac8d6146386696153b21540add587731e48c39aade3b5ebce0",
+  "validation_sha256": "95473844142b9454a0ecc230d8a8d0d07aa4ccddb20efd9eaf03ebdcf4ac394d",
+  "source_sha256": {
+    "extension/lib/url-analyzer.ts": "e59cca37c791c721b70589ab656b27acc3adb4b284e2fdd1093d8813c64bf0ab",
+    "docs/analysis-contract.ts": "2eb3f84790b6647e6e534e0670002c4b92731c357524f5b36957e5c54cc8784c",
+    "detection-ml/rules-ts/url-warning-adapter.ts": "a4797839d20bde972e668f3e53212c1b30e1114f5a1da7a0143cd7488e058fdf",
+    "detection-ml/ml-python/evaluate_url_rules.mjs": "535314fdd56c7e986494e37d5b0e34b1de4569b4559a733d3065e70f98f23672",
+    "detection-ml/ml-python/compare_validation.py": "84cc1be89be0e00c9653a44eebfa5e5883fc44ccca05d57c9a007eebc0d83d58"
+  },
+  "invalid_rule_inputs": 0,
+  "invalid_input_policy": "counted as negative; never silently excluded",
+  "warning_counts": {
+    "http_address": 7976,
+    "ip_address_host": 67,
+    "userinfo_in_url": 1
+  },
+  "rules": {
+    "any_warning": {
+      "all_validation": {
+        "rows": 36821,
+        "phishing": 16434,
+        "legitimate": 20387,
+        "precision": 1.0,
+        "recall": 0.4854569794328831,
+        "f1": 0.6536129772243159,
+        "false_positive_rate": 0.0,
+        "tn": 20387,
+        "fp": 0,
+        "fn": 8456,
+        "tp": 7978
+      },
+      "https_validation": {
+        "rows": 28845,
+        "phishing": 8458,
+        "legitimate": 20387,
+        "precision": 1.0,
+        "recall": 0.00023646252069047056,
+        "f1": 0.00047281323877068556,
+        "false_positive_rate": 0.0,
+        "tn": 20387,
+        "fp": 0,
+        "fn": 8456,
+        "tp": 2
+      }
+    },
+    "medium_or_high_warning": {
+      "all_validation": {
+        "rows": 36821,
+        "phishing": 16434,
+        "legitimate": 20387,
+        "precision": 1.0,
+        "recall": 6.0849458439819885e-05,
+        "f1": 0.00012169151201703681,
+        "false_positive_rate": 0.0,
+        "tn": 20387,
+        "fp": 0,
+        "fn": 16433,
+        "tp": 1
+      },
+      "https_validation": {
+        "rows": 28845,
+        "phishing": 8458,
+        "legitimate": 20387,
+        "precision": 1.0,
+        "recall": 0.00011823126034523528,
+        "f1": 0.00023643456673365647,
+        "false_positive_rate": 0.0,
+        "tn": 20387,
+        "fp": 0,
+        "fn": 8457,
+        "tp": 1
+      }
+    }
+  },
+  "existing_ml_reports": {
+    "baseline-v1": {
+      "sha256": "beed3d0ed1eacf89841cdb46350eac4b3df28a67a22e04e58faef6828ce2e1ec",
+      "results": {
+        "http_only": {
+          "all_validation": {
+            "rows": 36821,
+            "phishing": 16434,
+            "legitimate": 20387,
+            "threshold": 0.5,
+            "precision": 1.0,
+            "recall": 0.4853352805160034,
+            "f1": 0.6535026628430971,
+            "false_positive_rate": 0.0,
+            "roc_auc": 0.7426676402580017,
+            "tn": 20387,
+            "fp": 0,
+            "fn": 8458,
+            "tp": 7976
+          },
+          "https_validation": {
+            "rows": 28845,
+            "phishing": 8458,
+            "legitimate": 20387,
+            "threshold": 0.5,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "false_positive_rate": 0.0,
+            "roc_auc": 0.5,
+            "tn": 20387,
+            "fp": 0,
+            "fn": 8458,
+            "tp": 0
+          }
+        },
+        "logistic_with_protocol": {
+          "all_validation": {
+            "rows": 36821,
+            "phishing": 16434,
+            "legitimate": 20387,
+            "threshold": 0.5,
+            "precision": 0.999444821417556,
+            "recall": 0.9858829256419618,
+            "f1": 0.9926175524582631,
+            "false_positive_rate": 0.000441457791730024,
+            "roc_auc": 0.9966529216195761,
+            "tn": 20378,
+            "fp": 9,
+            "fn": 232,
+            "tp": 16202
+          },
+          "https_validation": {
+            "rows": 28845,
+            "phishing": 8458,
+            "legitimate": 20387,
+            "threshold": 0.5,
+            "precision": 0.9989071038251366,
+            "recall": 0.9725703475999055,
+            "f1": 0.9855628107590008,
+            "false_positive_rate": 0.000441457791730024,
+            "roc_auc": 0.9934965847595307,
+            "tn": 20378,
+            "fp": 9,
+            "fn": 232,
+            "tp": 8226
+          }
+        },
+        "logistic_without_protocol": {
+          "all_validation": {
+            "rows": 36821,
+            "phishing": 16434,
+            "legitimate": 20387,
+            "threshold": 0.5,
+            "precision": 0.9753879079721777,
+            "recall": 0.66557137641475,
+            "f1": 0.7912326388888888,
+            "false_positive_rate": 0.013538038946387403,
+            "roc_auc": 0.8547106267844028,
+            "tn": 20111,
+            "fp": 276,
+            "fn": 5496,
+            "tp": 10938
+          },
+          "https_validation": {
+            "rows": 28845,
+            "phishing": 8458,
+            "legitimate": 20387,
+            "threshold": 0.5,
+            "precision": 0.9677117454375292,
+            "recall": 0.9780089855757862,
+            "f1": 0.9728331177231565,
+            "false_positive_rate": 0.013538038946387403,
+            "roc_auc": 0.9916298797738807,
+            "tn": 20111,
+            "fp": 276,
+            "fn": 186,
+            "tp": 8272
+          }
+        }
+      }
+    },
+    "baseline-host-v1": {
+      "sha256": "5ff6e0a77bbd261166067188b47cf44233fcbdc95ff4d0b0ac128a698af3566c",
+      "results": {
+        "http_only": {
+          "all_validation": {
+            "rows": 36821,
+            "phishing": 16434,
+            "legitimate": 20387,
+            "threshold": 0.5,
+            "precision": 1.0,
+            "recall": 0.4853352805160034,
+            "f1": 0.6535026628430971,
+            "false_positive_rate": 0.0,
+            "roc_auc": 0.7426676402580017,
+            "tn": 20387,
+            "fp": 0,
+            "fn": 8458,
+            "tp": 7976
+          },
+          "https_validation": {
+            "rows": 28845,
+            "phishing": 8458,
+            "legitimate": 20387,
+            "threshold": 0.5,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "false_positive_rate": 0.0,
+            "roc_auc": 0.5,
+            "tn": 20387,
+            "fp": 0,
+            "fn": 8458,
+            "tp": 0
+          }
+        },
+        "logistic_host_only": {
+          "all_validation": {
+            "rows": 36821,
+            "phishing": 16434,
+            "legitimate": 20387,
+            "threshold": 0.5,
+            "precision": 0.8291364697211645,
+            "recall": 0.41073384446878425,
+            "f1": 0.5493387589013224,
+            "false_positive_rate": 0.0682297542551626,
+            "roc_auc": 0.6988772530230558,
+            "tn": 18996,
+            "fp": 1391,
+            "fn": 9684,
+            "tp": 6750
+          },
+          "https_validation": {
+            "rows": 28845,
+            "phishing": 8458,
+            "legitimate": 20387,
+            "threshold": 0.5,
+            "precision": 0.7638370118845501,
+            "recall": 0.5319224402932136,
+            "f1": 0.6271257318093114,
+            "false_positive_rate": 0.0682297542551626,
+            "roc_auc": 0.788431045948065,
+            "tn": 18996,
+            "fp": 1391,
+            "fn": 3959,
+            "tp": 4499
+          }
+        }
+      }
+    }
+  },
+  "limitations": [
+    "URL rules only; forms and hidden text are not present in this dataset",
+    "The brand list contains only the fictional DemoBank",
+    "Protocol and path formatting differ between dataset classes",
+    "ML results are read from prior reports, not recomputed or independently verified here",
+    "These results do not establish effectiveness on current real-world phishing"
+  ]
+}
