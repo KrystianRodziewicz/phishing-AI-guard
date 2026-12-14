@@ -1,0 +1,13 @@
+case_id,url,domain_group,label,source,verified_on
+python-pathlib,https://docs.python.org/3/library/pathlib.html,python.org,0,Python official documentation,2026-12-14
+python-csv,https://docs.python.org/3/library/csv.html,python.org,0,Python official documentation,2026-12-14
+python-json,https://docs.python.org/3/library/json.html,python.org,0,Python official documentation,2026-12-14
+python-urlparse,https://docs.python.org/3/library/urllib.parse.html,python.org,0,Python official documentation,2026-12-14
+node-fs,https://nodejs.org/api/fs.html,nodejs.org,0,Node.js official documentation,2026-12-14
+node-url,https://nodejs.org/api/url.html,nodejs.org,0,Node.js official documentation,2026-12-14
+node-events,https://nodejs.org/api/events.html,nodejs.org,0,Node.js official documentation,2026-12-14
+mdn-queryselector,https://developer.mozilla.org/en-US/docs/Web/API/Document/querySelector,mozilla.org,0,MDN documentation,2026-12-14
+mdn-createelement,https://developer.mozilla.org/en-US/docs/Web/API/Document/createElement,mozilla.org,0,MDN documentation,2026-12-14
+mdn-url,https://developer.mozilla.org/en-US/docs/Web/API/URL,mozilla.org,0,MDN documentation,2026-12-14
+github-hello,https://docs.github.com/en/get-started/using-github/hello-world,github.com,0,GitHub official documentation,2026-12-14
+github-pr,https://docs.github.com/en/pull-requests/reference/pull-requests,github.com,0,GitHub official documentation,2026-12-14
