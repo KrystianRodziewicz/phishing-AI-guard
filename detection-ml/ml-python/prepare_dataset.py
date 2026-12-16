@@ -32,11 +32,11 @@ with source.open(encoding="utf-8-sig", newline="") as file:
         source_label = row["label"].strip()
 
         if source_label not in {"0", "1"}:
-            raise SystemExit("Nieoczekiwana etykieta")
+            raise SystemExit("Unexpected label")
 
         if address in seen:
             if seen[address] != source_label:
-                raise SystemExit("Sprzeczne etykiety tego samego URL")
+                raise SystemExit("Conflicting labels for the same URL")
             stats["duplicates_removed"] += 1
             continue
 
@@ -44,13 +44,13 @@ with source.open(encoding="utf-8-sig", newline="") as file:
 
         try:
             if not address or any(c.isspace() for c in address):
-                raise ValueError("Pusty adres lub biale znaki")
+                raise ValueError("Empty URL or whitespace")
 
             parts = urlsplit(address)
             _ = parts.port
 
             if parts.scheme not in {"http", "https"} or not parts.hostname:
-                raise ValueError("Niepoprawny adres")
+                raise ValueError("Invalid URL")
 
             host = parts.hostname.lower().rstrip(".")
 
@@ -68,7 +68,7 @@ with source.open(encoding="utf-8-sig", newline="") as file:
                     )
                     for label in host.split(".")
                 ):
-                    raise ValueError("Niepoprawny host")
+                    raise ValueError("Invalid hostname")
 
                 domain = extract(host)
 
@@ -82,7 +82,7 @@ with source.open(encoding="utf-8-sig", newline="") as file:
             excluded["invalid_url_label_" + source_label] += 1
             continue
 
-        # W naszym eksperymencie 1 oznacza phishing.
+        # In this experiment, 1 means phishing.
         label = 1 - int(source_label)
 
         records.append({
@@ -135,5 +135,5 @@ report_file.write_text(
 )
 
 print(json.dumps(report, indent=2, ensure_ascii=False))
-print("Oczyszczone dane:", output)
-print("Raport:", report_file)
+print("Cleaned data:", output)
+print("Report:", report_file)

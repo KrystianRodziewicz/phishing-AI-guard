@@ -20,16 +20,16 @@ with source.open(encoding="utf-8", newline="") as file:
     if not fields or not {
         "record_id", "domain_group", "label"
     }.issubset(fields):
-        raise SystemExit("Brakuje wymaganych kolumn")
+        raise SystemExit("Required columns are missing")
 
     for row in reader:
         record_id = row["record_id"]
         group = row["domain_group"]
 
         if not record_id or record_id in seen_ids:
-            raise SystemExit("Pusty lub powtorzony record_id")
+            raise SystemExit("Empty or duplicate record_id")
         if not group or row["label"] not in {"0", "1"}:
-            raise SystemExit("Niepoprawna grupa lub etykieta")
+            raise SystemExit("Invalid domain group or label")
 
         seen_ids.add(record_id)
 
@@ -55,11 +55,11 @@ overlaps = {
 }
 
 if any(overlaps.values()):
-    raise SystemExit("Domena wystepuje w kilku czesciach")
+    raise SystemExit("A domain occurs in multiple splits")
 
 for name, rows in parts.items():
     if {row["label"] for row in rows} != {"0", "1"}:
-        raise SystemExit("Brakuje jednej z klas w " + name)
+        raise SystemExit("A class is missing from " + name)
 
 def file_hash(path):
     digest = hashlib.sha256()
@@ -103,4 +103,4 @@ manifest.write_text(
 )
 
 print(json.dumps(report, indent=2, ensure_ascii=False))
-print("Zapisano podzial:", destination)
+print("Split saved:", destination)

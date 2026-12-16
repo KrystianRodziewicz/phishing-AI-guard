@@ -179,7 +179,7 @@ def main():
     with output.open("x", encoding="utf-8") as file:
         file.write(json.dumps(report, indent=2, ensure_ascii=False) + "\n")
     print(json.dumps(summary, indent=2, ensure_ascii=False))
-    print("Raport:", output)
+    print("Report:", output)
 
 
 if __name__ == "__main__":

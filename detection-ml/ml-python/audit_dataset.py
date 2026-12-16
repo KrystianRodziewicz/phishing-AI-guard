@@ -24,7 +24,7 @@ with dataset.open(encoding="utf-8-sig", newline="") as file:
         label = row["label"].strip()
 
         if label not in {"0", "1"}:
-            raise SystemExit("Nieoczekiwana etykieta")
+            raise SystemExit("Unexpected label")
 
         labels[label] += 1
         address = row["URL"].strip()
@@ -33,8 +33,8 @@ with dataset.open(encoding="utf-8-sig", newline="") as file:
             empty_urls += 1
             continue
 
-        # Porównujemy pełny tekst URL po usunięciu
-        # skrajnych spacji — bez usuwania query i fragmentu.
+        # Compare complete URLs after trimming surrounding whitespace.
+        # Keep the query and fragment.
         bit = 1 if label == "0" else 2
 
         if address in seen_urls:
@@ -48,7 +48,7 @@ with dataset.open(encoding="utf-8-sig", newline="") as file:
             _ = parts.port
 
             if parts.scheme not in {"http", "https"} or not host:
-                raise ValueError("Nieobsługiwany adres")
+                raise ValueError("Unsupported URL")
 
             hosts.add(host.lower().rstrip("."))
             schemes[label][parts.scheme] += 1
@@ -83,4 +83,4 @@ output.write_text(
 )
 
 print(json.dumps(report, indent=2, ensure_ascii=False))
-print("Raport zapisany:", output)
+print("Report saved:", output)

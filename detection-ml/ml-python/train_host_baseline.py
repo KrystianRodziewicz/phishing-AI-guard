@@ -93,17 +93,17 @@ def load_part(name):
     path = split_folder / (name + ".csv")
 
     if file_hash(path) != manifest["parts"][name]["sha256"]:
-        raise SystemExit("Niezgodny hash pliku " + name)
+        raise SystemExit("File hash mismatch: " + name)
 
     with path.open(encoding="utf-8", newline="") as file:
         rows = list(csv.DictReader(file))
 
     if len(rows) != manifest["parts"][name]["rows"]:
-        raise SystemExit("Niezgodna liczba wierszy " + name)
+        raise SystemExit("Row count mismatch: " + name)
 
     labels = np.array([int(row["label"]) for row in rows])
     if set(labels.tolist()) != {0, 1}:
-        raise SystemExit("Niepoprawne etykiety " + name)
+        raise SystemExit("Invalid labels: " + name)
 
     matrix = np.array(
         [features(row["url"]) for row in rows],
@@ -156,21 +156,21 @@ def evaluate(labels, scores, https_mask):
     }
 
 
-print("Wczytuje trening", flush=True)
+print("Loading training data", flush=True)
 x_train, y_train, train_domains = load_part("train")
 
-print("Wczytuje walidacje", flush=True)
+print("Loading validation data", flush=True)
 x_validation, y_validation, validation_domains = load_part(
     "validation"
 )
 
 if train_domains & validation_domains:
-    raise SystemExit("Domeny przeciekaja miedzy czesciami")
+    raise SystemExit("Domain groups overlap between splits")
 
 https_mask = x_validation[:, -1] == 0
 
 if not https_mask.any():
-    raise SystemExit("Brakuje adresow HTTPS na walidacji")
+    raise SystemExit("No HTTPS URLs in validation")
 
 results = {
     "http_only": evaluate(
@@ -194,7 +194,7 @@ selected_indices = [
 ]
 
 for name in ["logistic_host_only"]:
-    print("Trenuje: " + name, flush=True)
+    print("Training: " + name, flush=True)
 
     train_features = x_train[:, selected_indices]
     validation_features = x_validation[:, selected_indices]
@@ -257,5 +257,5 @@ joblib.dump(
 )
 
 print(json.dumps(report, indent=2, ensure_ascii=False))
-print("Raport:", report_path)
-print("Modele:", output_folder / "models.joblib")
+print("Report:", report_path)
+print("Models:", output_folder / "models.joblib")
