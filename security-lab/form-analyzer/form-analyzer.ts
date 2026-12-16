@@ -92,8 +92,7 @@ export function analyzeForms(
         severity: "HIGH",
         title: "Password on a page without encryption",
         explanation:
-          "This page has a password field but uses HTTP. " +
-          "Someone in the same network can steal the password.",
+          "Someone in the same network can read what you type here.",
         evidence: safeAddress(page),
         details
       });
@@ -107,8 +106,7 @@ export function analyzeForms(
           severity: "HIGH",
           title: "Password sent without encryption",
           explanation:
-            "The form sends data over HTTP, so the password " +
-            "goes through the network as plain text.",
+            "The form uses HTTP, so someone in the network can read it.",
           evidence: safeAddress(action),
           details
         });
@@ -122,12 +120,10 @@ export function analyzeForms(
           code: "password_sent_to_other_site",
           category: "form",
           severity: "MEDIUM",
-          title: "Password sent to another domain",
+          title: "Password goes to " + action.hostname,
           explanation:
-            "The form sends data to " + action.hostname +
-            ", but the page is " + page.hostname + ". " +
-            "Some normal logins work this way too, " +
-            "but phishing pages often collect passwords on another server.",
+            "That is a different site. Some normal logins do this too, " +
+            "so check if you know it.",
           evidence: safeAddress(action),
           details
         });
@@ -141,8 +137,7 @@ export function analyzeForms(
         severity: "HIGH",
         title: "Password sent in the address",
         explanation:
-          "The form uses the GET method, so the password ends up in the address, " +
-          "the browser history and the server logs.",
+          "It stays in the browser history and in the server logs.",
         evidence: safeAddress(page),
         details
       });

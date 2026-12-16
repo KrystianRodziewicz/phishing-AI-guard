@@ -35,8 +35,8 @@ Each analyzer has two parts. The `collect...InPage` function runs inside
 the page and collects data. The `analyze...` function runs in the popup
 and returns warnings. This way we can test the analysis without a browser.
 
-`extension/lib/page-checks.ts` connects both parts. It runs them when you click
-"Check this page", adds the warnings to the URL result and counts
+`extension/lib/page-checks.ts` connects both parts. It runs them when you open
+the popup, adds the warnings to the URL result and counts
 the risk level again from all warnings.
 
 ## Known limits

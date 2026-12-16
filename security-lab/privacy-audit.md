@@ -19,18 +19,20 @@ One thing needs fixing: a script on Google pages that we don't need.
 | Does it read passwords or form values? | no | see the next table |
 | Does it send anything? | no | no `fetch`, `XMLHttpRequest`, `sendBeacon` or `WebSocket` in our code |
 | Does it save anything? | no | no `storage`, `localStorage`, cookies or history |
-| Can text from a page put HTML into the popup? | no | page text goes through `textContent`, `innerHTML` is used only for a fixed template |
+| Can text from a page put HTML into the popup? | no | page text goes through `textContent`, the popup does not use `innerHTML` |
 | Does it run on a page without a click? | no, except point 1 below | `activeTab` works only after you open the extension |
 
 There is one `fetch` in the built code. It is added by Vite (modulepreload)
 and it only loads files of the extension itself.
 
-## What it reads after you click "Check this page"
+## What it reads when you open the popup
+
+The check starts on its own when you click the extension icon.
+Before that the extension has no access to the page.
 
 | What | Code |
 |---|---|
 | the address of the tab | `extension/lib/active-tab.ts` |
-| the page title and the name the page gives itself | `extension/lib/page-info.ts` |
 | form structure: is there a password field, `action` and `method` | `collectFormsInPage` |
 | text hidden from people and HTML comments, up to 50 texts with 300 characters each | `collectHiddenTextsInPage` |
 
@@ -50,12 +52,11 @@ and the popup does not show it, but remember this before adding history.
    but it runs without a click and Chrome can show a warning about access
    to google.com. Deleting the file is enough. `components/counter.ts`
    and `assets/typescript.svg` are also from the template.
-2. **Company name given by the page.** The popup shows "Company name: ..."
-   from `og:site_name`. A phishing page can write "DemoBank" there.
-   Better: if the name has a brand from our list and the host is not
-   its domain, show a `brand_mismatch` warning.
-3. **Long titles.** The title and the name have no length limit.
-   We could cut them to about 100 characters.
+2. **Unused code.** The popup does not show the page title and company name
+   anymore, so nothing uses `extension/lib/page-info.ts`. If we use it again,
+   the name should not be shown as a fact, because a phishing page can write
+   "DemoBank" there. Better: if the name has a brand from our list and the host
+   is not its domain, show a `brand_mismatch` warning.
 
 ## Already fixed
 
