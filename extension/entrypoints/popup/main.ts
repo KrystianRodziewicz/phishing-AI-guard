@@ -7,16 +7,32 @@ import type {
 } from '../../../docs/analysis-contract.ts';
 import { getActiveTab, isWebPageUrl } from '../../lib/active-tab';
 import { getAddressView } from '../../lib/address-parts';
+import type { HistoryEntry } from '../../lib/history';
+import { clearHistory, loadHistory, saveCheck } from '../../lib/history-storage';
 import { getPageWarnings, mergeWarnings } from '../../lib/page-checks';
 
 const form = document.querySelector<HTMLFormElement>('#check-form');
 const input = document.querySelector<HTMLInputElement>('#address');
 const error = document.querySelector<HTMLElement>('#address-error');
 const output = document.querySelector<HTMLElement>('#result');
+const historyBox = document.querySelector<HTMLDetailsElement>('#history');
+const historyItems = document.querySelector<HTMLOListElement>('#history-list');
+const clearButton = document.querySelector<HTMLButtonElement>('#clear-history');
 
-if (!form || !input || !error || !output) {
+if (
+  !form ||
+  !input ||
+  !error ||
+  !output ||
+  !historyBox ||
+  !historyItems ||
+  !clearButton
+) {
   throw new Error('Popup elements not found');
 }
+
+const historyPanel = historyBox;
+const historyList = historyItems;
 
 const addressInput = input;
 const addressError = error;
@@ -171,6 +187,39 @@ function showAddressError(text: string): void {
   addressInput.setAttribute('aria-invalid', String(text !== ''));
 }
 
+function formatTime(time: string): string {
+  return new Date(time).toLocaleString([], {
+    dateStyle: 'short',
+    timeStyle: 'short',
+  });
+}
+
+function createHistoryItem(entry: HistoryEntry): HTMLElement {
+  const item = document.createElement('li');
+  const address = entry.url.replace(/^https?:\/\//, '').replace(/\/$/, '');
+  const risk = createText(
+    'span',
+    `history-risk ${entry.risk?.toLowerCase() ?? ''}`,
+    entry.risk ? riskLabels[entry.risk] : 'No warnings',
+  );
+
+  item.title = `${entry.url}\n${formatTime(entry.time)}`;
+  item.append(createText('span', 'history-url', address), risk);
+  return item;
+}
+
+function showHistory(history: HistoryEntry[]): void {
+  historyList.replaceChildren(...history.map(createHistoryItem));
+  historyPanel.hidden = history.length === 0;
+}
+
+/** History is extra. If saving fails, the check result still shows. */
+function remember(result: AnalysisSuccess): void {
+  saveCheck(result)
+    .then(showHistory)
+    .catch(() => {});
+}
+
 async function tryGetPageWarnings(
   tabId: number,
   url: string,
@@ -214,10 +263,12 @@ async function checkOpenTab(): Promise<void> {
   const pageWarnings = await tryGetPageWarnings(tab.id, tab.url);
   if (isOld()) return;
 
+  const fullResult = mergeWarnings(result, pageWarnings ?? []);
   showResult(
-    mergeWarnings(result, pageWarnings ?? []),
+    fullResult,
     pageWarnings === null ? "Couldn't check forms and hidden text" : undefined,
   );
+  remember(fullResult);
 }
 
 form.addEventListener('submit', (event) => {
@@ -233,9 +284,20 @@ form.addEventListener('submit', (event) => {
   showAddressError('');
   addressInput.value = '';
   showResult(result, 'Only the address was checked');
+  remember(result);
 });
 
 addressInput.addEventListener('input', () => showAddressError(''));
+
+clearButton.addEventListener('click', () => {
+  clearHistory()
+    .then(() => showHistory([]))
+    .catch(() => {});
+});
+
+loadHistory()
+  .then(showHistory)
+  .catch(() => {});
 
 checkOpenTab().catch(() => {
   showMessage("Can't check this page", 'Close this popup and open it again.');
