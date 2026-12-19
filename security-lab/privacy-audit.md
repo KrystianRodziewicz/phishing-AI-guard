@@ -7,18 +7,19 @@ and `security-lab/`, and the built code in `.output/chrome-mv3`.
 ## Short version
 
 The extension does not read passwords or anything you type into forms.
-It does not send anything and it does not save anything.
+It does not send anything. It saves only a short list of recent checks
+in this browser (site without the path, risk level, time).
 One thing needs fixing: a script on Google pages that we don't need.
 
 ## What we checked
 
 | Question | Answer | Where |
 |---|---|---|
-| Which permissions? | only `activeTab` and `scripting` | `wxt.config.ts` |
+| Which permissions? | only `activeTab`, `scripting` and `storage` | `wxt.config.ts` |
 | Access to all pages (`host_permissions`, `<all_urls>`)? | no | manifest |
 | Does it read passwords or form values? | no | see the next table |
 | Does it send anything? | no | no `fetch`, `XMLHttpRequest`, `sendBeacon` or `WebSocket` in our code |
-| Does it save anything? | no | no `storage`, `localStorage`, cookies or history |
+| Does it save anything? | only the last 20 checks: protocol and host (no path, because tokens can be there, e.g. `/reset-password/abc123`), risk level and time, in `storage.local` of this browser; nothing in incognito; "Clear history" deletes them | `extension/lib/history.ts` |
 | Can text from a page put HTML into the popup? | no | page text goes through `textContent`, the popup does not use `innerHTML` |
 | Does it run on a page without a click? | no, except point 1 below | `activeTab` works only after you open the extension |
 
@@ -42,7 +43,8 @@ Form warnings also keep only the host and the path.
 
 Warnings about hidden text are different. They keep up to 120 characters
 of that text exactly as it is on the page. It stays inside the popup
-and the popup does not show it, but remember this before adding history.
+and the popup does not show it. History does not save warnings,
+so this text is never saved.
 
 ## To fix
 
