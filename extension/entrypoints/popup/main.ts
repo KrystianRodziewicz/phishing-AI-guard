@@ -7,7 +7,7 @@ import type {
 } from '../../../docs/analysis-contract.ts';
 import { getActiveTab, isWebPageUrl } from '../../lib/active-tab';
 import { getAddressView } from '../../lib/address-parts';
-import type { HistoryEntry } from '../../lib/history';
+import type { CheckedPart, HistoryEntry } from '../../lib/history';
 import { clearHistory, loadHistory, saveCheck } from '../../lib/history-storage';
 import { getPageWarnings, mergeWarnings } from '../../lib/page-checks';
 
@@ -40,6 +40,15 @@ const resultPanel = output;
 
 // Goes up with every check. An older check that ends late is ignored.
 let currentCheck = 0;
+
+// Asked once. Also tells if the popup is in an incognito window.
+const openTab = getActiveTab();
+
+/** Nothing is saved in incognito, and when we can't tell, we don't save. */
+const canSaveHistory: Promise<boolean> = openTab.then(
+  (tab) => tab !== null && !tab.incognito,
+  () => false,
+);
 
 const riskLabels: Record<RiskLevel, string> = {
   LOW: 'Low risk',
@@ -196,15 +205,16 @@ function formatTime(time: string): string {
 
 function createHistoryItem(entry: HistoryEntry): HTMLElement {
   const item = document.createElement('li');
-  const address = entry.url.replace(/^https?:\/\//, '').replace(/\/$/, '');
+  const host = entry.site.replace(/^https?:\/\//, '');
+  const label = entry.risk ? riskLabels[entry.risk] : 'No warnings';
   const risk = createText(
     'span',
     `history-risk ${entry.risk?.toLowerCase() ?? ''}`,
-    entry.risk ? riskLabels[entry.risk] : 'No warnings',
+    entry.checked === 'address' ? `${label} (address)` : label,
   );
 
-  item.title = `${entry.url}\n${formatTime(entry.time)}`;
-  item.append(createText('span', 'history-url', address), risk);
+  item.title = `${entry.site}\n${formatTime(entry.time)}`;
+  item.append(createText('span', 'history-url', host), risk);
   return item;
 }
 
@@ -214,9 +224,10 @@ function showHistory(history: HistoryEntry[]): void {
 }
 
 /** History is extra. If saving fails, the check result still shows. */
-function remember(result: AnalysisSuccess): void {
-  saveCheck(result)
-    .then(showHistory)
+function remember(result: AnalysisSuccess, checked: CheckedPart): void {
+  canSaveHistory
+    .then((canSave) => (canSave ? saveCheck(result, checked) : null))
+    .then((history) => history && showHistory(history))
     .catch(() => {});
 }
 
@@ -237,7 +248,7 @@ async function checkOpenTab(): Promise<void> {
   const check = ++currentCheck;
   const isOld = (): boolean => check !== currentCheck;
 
-  const tab = await getActiveTab();
+  const tab = await openTab;
   if (isOld()) return;
 
   if (!tab) {
@@ -268,7 +279,7 @@ async function checkOpenTab(): Promise<void> {
     fullResult,
     pageWarnings === null ? "Couldn't check forms and hidden text" : undefined,
   );
-  remember(fullResult);
+  remember(fullResult, pageWarnings === null ? 'address' : 'page');
 }
 
 form.addEventListener('submit', (event) => {
@@ -284,7 +295,7 @@ form.addEventListener('submit', (event) => {
   showAddressError('');
   addressInput.value = '';
   showResult(result, 'Only the address was checked');
-  remember(result);
+  remember(result, 'address');
 });
 
 addressInput.addEventListener('input', () => showAddressError(''));

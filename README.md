@@ -32,7 +32,7 @@ The popup also shows your recent checks, and you can clear them with one click.
 We tried to make it read as little as possible.
 It gets access to a tab only after you click the extension icon.
 It never reads what you type into forms and it doesn't send anything.
-The only thing it saves is the list of recent checks (address without `?` and `#`, risk level, time), in your browser only.
+The only thing it saves is the list of recent checks (only the site, like `https://shop.example`, the risk level and the time), in your browser only and never in incognito.
 We checked this ourselves, notes are in [privacy-audit.md](security-lab/privacy-audit.md).
 
 ## Testing attacks

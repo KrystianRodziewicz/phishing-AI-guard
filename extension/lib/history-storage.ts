@@ -4,6 +4,7 @@ import {
   addToHistory,
   readHistory,
   toHistoryEntry,
+  type CheckedPart,
   type HistoryEntry,
 } from './history';
 
@@ -26,9 +27,13 @@ function inOrder<T>(change: () => Promise<T>): Promise<T> {
 }
 
 /** Saves the check and returns the new history. */
-export function saveCheck(result: AnalysisSuccess): Promise<HistoryEntry[]> {
+export function saveCheck(
+  result: AnalysisSuccess,
+  checked: CheckedPart,
+): Promise<HistoryEntry[]> {
   return inOrder(async () => {
-    const history = addToHistory(await loadHistory(), toHistoryEntry(result));
+    const entry = toHistoryEntry(result, checked);
+    const history = addToHistory(await loadHistory(), entry);
     await browser.storage.local.set({ [key]: history });
     return history;
   });
