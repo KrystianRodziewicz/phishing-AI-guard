@@ -1,0 +1,785 @@
+{
+  "created_at": "2026-12-14T13:47:44.837082+00:00",
+  "purpose": "small selected negative-only diagnostic; not independent effectiveness estimate",
+  "threshold": 0.5,
+  "test_evaluated": false,
+  "models_retrained": false,
+  "controls_sha256": "fe75ab5bfca90933df91e5e9aef6952bc57eab4dbcb59ca45f7f00da7666476d",
+  "script_sha256": "b8efc7e9e498a9250878e147208b8eac00ec697541e58db89e52dfa11a4d81b9",
+  "split_manifest_sha256": "51114c84a5750cac8d6146386696153b21540add587731e48c39aade3b5ebce0",
+  "sklearn": "1.6.1",
+  "model_sources": {
+    "baseline-v1": {
+      "model_sha256": "95085f54ff106c6bc6397fe12c3c3ea557286a4bccae3ea2bbc490d7ff26b09f",
+      "report_sha256": "beed3d0ed1eacf89841cdb46350eac4b3df28a67a22e04e58faef6828ce2e1ec"
+    },
+    "baseline-host-v1": {
+      "model_sha256": "7ff503505922a05ac39205fd29f89bd6e91c11cd22e8d5dc7e3d99663f689dcd",
+      "report_sha256": "5ff6e0a77bbd261166067188b47cf44233fcbdc95ff4d0b0ac128a698af3566c"
+    }
+  },
+  "overlap_with_existing_splits": {
+    "train": {
+      "shared_domain_groups": [
+        "mozilla.org",
+        "python.org"
+      ],
+      "exact_original_url_matches": 0
+    },
+    "validation": {
+      "shared_domain_groups": [],
+      "exact_original_url_matches": 0
+    }
+  },
+  "summary": {
+    "logistic_with_protocol": {
+      "documentation_path": {
+        "rows": 12,
+        "alarms": 12,
+        "alarm_fraction": 1.0
+      },
+      "synthetic_empty_path": {
+        "rows": 12,
+        "alarms": 0,
+        "alarm_fraction": 0.0
+      },
+      "synthetic_root_slash": {
+        "rows": 12,
+        "alarms": 12,
+        "alarm_fraction": 1.0
+      }
+    },
+    "logistic_without_protocol": {
+      "documentation_path": {
+        "rows": 12,
+        "alarms": 12,
+        "alarm_fraction": 1.0
+      },
+      "synthetic_empty_path": {
+        "rows": 12,
+        "alarms": 0,
+        "alarm_fraction": 0.0
+      },
+      "synthetic_root_slash": {
+        "rows": 12,
+        "alarms": 12,
+        "alarm_fraction": 1.0
+      }
+    },
+    "logistic_host_only": {
+      "documentation_path": {
+        "rows": 12,
+        "alarms": 0,
+        "alarm_fraction": 0.0
+      },
+      "synthetic_empty_path": {
+        "rows": 12,
+        "alarms": 0,
+        "alarm_fraction": 0.0
+      },
+      "synthetic_root_slash": {
+        "rows": 12,
+        "alarms": 0,
+        "alarm_fraction": 0.0
+      }
+    },
+    "rules": {
+      "rows": 12,
+      "any_warning": 0,
+      "medium_or_high_warning": 0
+    }
+  },
+  "cases": [
+    {
+      "case_id": "python-pathlib",
+      "url": "https://docs.python.org/3/library/pathlib.html",
+      "domain_group": "python.org",
+      "label": "0",
+      "source": "Python official documentation",
+      "verified_on": "2026-12-14",
+      "predictions": {
+        "logistic_with_protocol": {
+          "documentation_path": {
+            "score": 0.9999999999997338,
+            "alarm": 1
+          },
+          "synthetic_empty_path": {
+            "score": 0.0036238078782942448,
+            "alarm": 0
+          },
+          "synthetic_root_slash": {
+            "score": 0.9966488943342853,
+            "alarm": 1
+          }
+        },
+        "logistic_without_protocol": {
+          "documentation_path": {
+            "score": 0.9999999999818512,
+            "alarm": 1
+          },
+          "synthetic_empty_path": {
+            "score": 0.17465451132187018,
+            "alarm": 0
+          },
+          "synthetic_root_slash": {
+            "score": 0.9990880306323464,
+            "alarm": 1
+          }
+        },
+        "logistic_host_only": {
+          "documentation_path": {
+            "score": 0.26183282620848486,
+            "alarm": 0
+          },
+          "synthetic_empty_path": {
+            "score": 0.26183282620848486,
+            "alarm": 0
+          },
+          "synthetic_root_slash": {
+            "score": 0.26183282620848486,
+            "alarm": 0
+          }
+        }
+      },
+      "rule_result": {
+        "valid": true,
+        "level": 0,
+        "codes": []
+      }
+    },
+    {
+      "case_id": "python-csv",
+      "url": "https://docs.python.org/3/library/csv.html",
+      "domain_group": "python.org",
+      "label": "0",
+      "source": "Python official documentation",
+      "verified_on": "2026-12-14",
+      "predictions": {
+        "logistic_with_protocol": {
+          "documentation_path": {
+            "score": 0.9999999999996978,
+            "alarm": 1
+          },
+          "synthetic_empty_path": {
+            "score": 0.0036238078782942448,
+            "alarm": 0
+          },
+          "synthetic_root_slash": {
+            "score": 0.9966488943342853,
+            "alarm": 1
+          }
+        },
+        "logistic_without_protocol": {
+          "documentation_path": {
+            "score": 0.9999999999794493,
+            "alarm": 1
+          },
+          "synthetic_empty_path": {
+            "score": 0.17465451132187018,
+            "alarm": 0
+          },
+          "synthetic_root_slash": {
+            "score": 0.9990880306323464,
+            "alarm": 1
+          }
+        },
+        "logistic_host_only": {
+          "documentation_path": {
+            "score": 0.26183282620848486,
+            "alarm": 0
+          },
+          "synthetic_empty_path": {
+            "score": 0.26183282620848486,
+            "alarm": 0
+          },
+          "synthetic_root_slash": {
+            "score": 0.26183282620848486,
+            "alarm": 0
+          }
+        }
+      },
+      "rule_result": {
+        "valid": true,
+        "level": 0,
+        "codes": []
+      }
+    },
+    {
+      "case_id": "python-json",
+      "url": "https://docs.python.org/3/library/json.html",
+      "domain_group": "python.org",
+      "label": "0",
+      "source": "Python official documentation",
+      "verified_on": "2026-12-14",
+      "predictions": {
+        "logistic_with_protocol": {
+          "documentation_path": {
+            "score": 0.9999999999997071,
+            "alarm": 1
+          },
+          "synthetic_empty_path": {
+            "score": 0.0036238078782942448,
+            "alarm": 0
+          },
+          "synthetic_root_slash": {
+            "score": 0.9966488943342853,
+            "alarm": 1
+          }
+        },
+        "logistic_without_protocol": {
+          "documentation_path": {
+            "score": 0.9999999999800782,
+            "alarm": 1
+          },
+          "synthetic_empty_path": {
+            "score": 0.17465451132187018,
+            "alarm": 0
+          },
+          "synthetic_root_slash": {
+            "score": 0.9990880306323464,
+            "alarm": 1
+          }
+        },
+        "logistic_host_only": {
+          "documentation_path": {
+            "score": 0.26183282620848486,
+            "alarm": 0
+          },
+          "synthetic_empty_path": {
+            "score": 0.26183282620848486,
+            "alarm": 0
+          },
+          "synthetic_root_slash": {
+            "score": 0.26183282620848486,
+            "alarm": 0
+          }
+        }
+      },
+      "rule_result": {
+        "valid": true,
+        "level": 0,
+        "codes": []
+      }
+    },
+    {
+      "case_id": "python-urlparse",
+      "url": "https://docs.python.org/3/library/urllib.parse.html",
+      "domain_group": "python.org",
+      "label": "0",
+      "source": "Python official documentation",
+      "verified_on": "2026-12-14",
+      "predictions": {
+        "logistic_with_protocol": {
+          "documentation_path": {
+            "score": 0.9999999999997726,
+            "alarm": 1
+          },
+          "synthetic_empty_path": {
+            "score": 0.0036238078782942448,
+            "alarm": 0
+          },
+          "synthetic_root_slash": {
+            "score": 0.9966488943342853,
+            "alarm": 1
+          }
+        },
+        "logistic_without_protocol": {
+          "documentation_path": {
+            "score": 0.9999999999844624,
+            "alarm": 1
+          },
+          "synthetic_empty_path": {
+            "score": 0.17465451132187018,
+            "alarm": 0
+          },
+          "synthetic_root_slash": {
+            "score": 0.9990880306323464,
+            "alarm": 1
+          }
+        },
+        "logistic_host_only": {
+          "documentation_path": {
+            "score": 0.26183282620848486,
+            "alarm": 0
+          },
+          "synthetic_empty_path": {
+            "score": 0.26183282620848486,
+            "alarm": 0
+          },
+          "synthetic_root_slash": {
+            "score": 0.26183282620848486,
+            "alarm": 0
+          }
+        }
+      },
+      "rule_result": {
+        "valid": true,
+        "level": 0,
+        "codes": []
+      }
+    },
+    {
+      "case_id": "node-fs",
+      "url": "https://nodejs.org/api/fs.html",
+      "domain_group": "nodejs.org",
+      "label": "0",
+      "source": "Node.js official documentation",
+      "verified_on": "2026-12-14",
+      "predictions": {
+        "logistic_with_protocol": {
+          "documentation_path": {
+            "score": 0.9999999567872947,
+            "alarm": 1
+          },
+          "synthetic_empty_path": {
+            "score": 0.002516573775330451,
+            "alarm": 0
+          },
+          "synthetic_root_slash": {
+            "score": 0.9951762611752039,
+            "alarm": 1
+          }
+        },
+        "logistic_without_protocol": {
+          "documentation_path": {
+            "score": 0.9999998478672334,
+            "alarm": 1
+          },
+          "synthetic_empty_path": {
+            "score": 0.15236729120040393,
+            "alarm": 0
+          },
+          "synthetic_root_slash": {
+            "score": 0.9989265790916475,
+            "alarm": 1
+          }
+        },
+        "logistic_host_only": {
+          "documentation_path": {
+            "score": 0.31444884226057207,
+            "alarm": 0
+          },
+          "synthetic_empty_path": {
+            "score": 0.31444884226057207,
+            "alarm": 0
+          },
+          "synthetic_root_slash": {
+            "score": 0.31444884226057207,
+            "alarm": 0
+          }
+        }
+      },
+      "rule_result": {
+        "valid": true,
+        "level": 0,
+        "codes": []
+      }
+    },
+    {
+      "case_id": "node-url",
+      "url": "https://nodejs.org/api/url.html",
+      "domain_group": "nodejs.org",
+      "label": "0",
+      "source": "Node.js official documentation",
+      "verified_on": "2026-12-14",
+      "predictions": {
+        "logistic_with_protocol": {
+          "documentation_path": {
+            "score": 0.9999999581316881,
+            "alarm": 1
+          },
+          "synthetic_empty_path": {
+            "score": 0.002516573775330451,
+            "alarm": 0
+          },
+          "synthetic_root_slash": {
+            "score": 0.9951762611752039,
+            "alarm": 1
+          }
+        },
+        "logistic_without_protocol": {
+          "documentation_path": {
+            "score": 0.9999998525212841,
+            "alarm": 1
+          },
+          "synthetic_empty_path": {
+            "score": 0.15236729120040393,
+            "alarm": 0
+          },
+          "synthetic_root_slash": {
+            "score": 0.9989265790916475,
+            "alarm": 1
+          }
+        },
+        "logistic_host_only": {
+          "documentation_path": {
+            "score": 0.31444884226057207,
+            "alarm": 0
+          },
+          "synthetic_empty_path": {
+            "score": 0.31444884226057207,
+            "alarm": 0
+          },
+          "synthetic_root_slash": {
+            "score": 0.31444884226057207,
+            "alarm": 0
+          }
+        }
+      },
+      "rule_result": {
+        "valid": true,
+        "level": 0,
+        "codes": []
+      }
+    },
+    {
+      "case_id": "node-events",
+      "url": "https://nodejs.org/api/events.html",
+      "domain_group": "nodejs.org",
+      "label": "0",
+      "source": "Node.js official documentation",
+      "verified_on": "2026-12-14",
+      "predictions": {
+        "logistic_with_protocol": {
+          "documentation_path": {
+            "score": 0.9999999619190797,
+            "alarm": 1
+          },
+          "synthetic_empty_path": {
+            "score": 0.002516573775330451,
+            "alarm": 0
+          },
+          "synthetic_root_slash": {
+            "score": 0.9951762611752039,
+            "alarm": 1
+          }
+        },
+        "logistic_without_protocol": {
+          "documentation_path": {
+            "score": 0.999999865646464,
+            "alarm": 1
+          },
+          "synthetic_empty_path": {
+            "score": 0.15236729120040393,
+            "alarm": 0
+          },
+          "synthetic_root_slash": {
+            "score": 0.9989265790916475,
+            "alarm": 1
+          }
+        },
+        "logistic_host_only": {
+          "documentation_path": {
+            "score": 0.31444884226057207,
+            "alarm": 0
+          },
+          "synthetic_empty_path": {
+            "score": 0.31444884226057207,
+            "alarm": 0
+          },
+          "synthetic_root_slash": {
+            "score": 0.31444884226057207,
+            "alarm": 0
+          }
+        }
+      },
+      "rule_result": {
+        "valid": true,
+        "level": 0,
+        "codes": []
+      }
+    },
+    {
+      "case_id": "mdn-queryselector",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/API/Document/querySelector",
+      "domain_group": "mozilla.org",
+      "label": "0",
+      "source": "MDN documentation",
+      "verified_on": "2026-12-14",
+      "predictions": {
+        "logistic_with_protocol": {
+          "documentation_path": {
+            "score": 1.0,
+            "alarm": 1
+          },
+          "synthetic_empty_path": {
+            "score": 0.008276087417588965,
+            "alarm": 0
+          },
+          "synthetic_root_slash": {
+            "score": 0.9985367533910492,
+            "alarm": 1
+          }
+        },
+        "logistic_without_protocol": {
+          "documentation_path": {
+            "score": 1.0,
+            "alarm": 1
+          },
+          "synthetic_empty_path": {
+            "score": 0.1797146738154248,
+            "alarm": 0
+          },
+          "synthetic_root_slash": {
+            "score": 0.999119115044692,
+            "alarm": 1
+          }
+        },
+        "logistic_host_only": {
+          "documentation_path": {
+            "score": 0.3158440115166977,
+            "alarm": 0
+          },
+          "synthetic_empty_path": {
+            "score": 0.3158440115166977,
+            "alarm": 0
+          },
+          "synthetic_root_slash": {
+            "score": 0.3158440115166977,
+            "alarm": 0
+          }
+        }
+      },
+      "rule_result": {
+        "valid": true,
+        "level": 0,
+        "codes": []
+      }
+    },
+    {
+      "case_id": "mdn-createelement",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/API/Document/createElement",
+      "domain_group": "mozilla.org",
+      "label": "0",
+      "source": "MDN documentation",
+      "verified_on": "2026-12-14",
+      "predictions": {
+        "logistic_with_protocol": {
+          "documentation_path": {
+            "score": 1.0,
+            "alarm": 1
+          },
+          "synthetic_empty_path": {
+            "score": 0.008276087417588965,
+            "alarm": 0
+          },
+          "synthetic_root_slash": {
+            "score": 0.9985367533910492,
+            "alarm": 1
+          }
+        },
+        "logistic_without_protocol": {
+          "documentation_path": {
+            "score": 1.0,
+            "alarm": 1
+          },
+          "synthetic_empty_path": {
+            "score": 0.1797146738154248,
+            "alarm": 0
+          },
+          "synthetic_root_slash": {
+            "score": 0.999119115044692,
+            "alarm": 1
+          }
+        },
+        "logistic_host_only": {
+          "documentation_path": {
+            "score": 0.3158440115166977,
+            "alarm": 0
+          },
+          "synthetic_empty_path": {
+            "score": 0.3158440115166977,
+            "alarm": 0
+          },
+          "synthetic_root_slash": {
+            "score": 0.3158440115166977,
+            "alarm": 0
+          }
+        }
+      },
+      "rule_result": {
+        "valid": true,
+        "level": 0,
+        "codes": []
+      }
+    },
+    {
+      "case_id": "mdn-url",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/API/URL",
+      "domain_group": "mozilla.org",
+      "label": "0",
+      "source": "MDN documentation",
+      "verified_on": "2026-12-14",
+      "predictions": {
+        "logistic_with_protocol": {
+          "documentation_path": {
+            "score": 1.0,
+            "alarm": 1
+          },
+          "synthetic_empty_path": {
+            "score": 0.008276087417588965,
+            "alarm": 0
+          },
+          "synthetic_root_slash": {
+            "score": 0.9985367533910492,
+            "alarm": 1
+          }
+        },
+        "logistic_without_protocol": {
+          "documentation_path": {
+            "score": 1.0,
+            "alarm": 1
+          },
+          "synthetic_empty_path": {
+            "score": 0.1797146738154248,
+            "alarm": 0
+          },
+          "synthetic_root_slash": {
+            "score": 0.999119115044692,
+            "alarm": 1
+          }
+        },
+        "logistic_host_only": {
+          "documentation_path": {
+            "score": 0.3158440115166977,
+            "alarm": 0
+          },
+          "synthetic_empty_path": {
+            "score": 0.3158440115166977,
+            "alarm": 0
+          },
+          "synthetic_root_slash": {
+            "score": 0.3158440115166977,
+            "alarm": 0
+          }
+        }
+      },
+      "rule_result": {
+        "valid": true,
+        "level": 0,
+        "codes": []
+      }
+    },
+    {
+      "case_id": "github-hello",
+      "url": "https://docs.github.com/en/get-started/using-github/hello-world",
+      "domain_group": "github.com",
+      "label": "0",
+      "source": "GitHub official documentation",
+      "verified_on": "2026-12-14",
+      "predictions": {
+        "logistic_with_protocol": {
+          "documentation_path": {
+            "score": 1.0,
+            "alarm": 1
+          },
+          "synthetic_empty_path": {
+            "score": 0.0036238078782942448,
+            "alarm": 0
+          },
+          "synthetic_root_slash": {
+            "score": 0.9966488943342853,
+            "alarm": 1
+          }
+        },
+        "logistic_without_protocol": {
+          "documentation_path": {
+            "score": 0.9999999999999978,
+            "alarm": 1
+          },
+          "synthetic_empty_path": {
+            "score": 0.17465451132187018,
+            "alarm": 0
+          },
+          "synthetic_root_slash": {
+            "score": 0.9990880306323464,
+            "alarm": 1
+          }
+        },
+        "logistic_host_only": {
+          "documentation_path": {
+            "score": 0.26183282620848486,
+            "alarm": 0
+          },
+          "synthetic_empty_path": {
+            "score": 0.26183282620848486,
+            "alarm": 0
+          },
+          "synthetic_root_slash": {
+            "score": 0.26183282620848486,
+            "alarm": 0
+          }
+        }
+      },
+      "rule_result": {
+        "valid": true,
+        "level": 0,
+        "codes": []
+      }
+    },
+    {
+      "case_id": "github-pr",
+      "url": "https://docs.github.com/en/pull-requests/reference/pull-requests",
+      "domain_group": "github.com",
+      "label": "0",
+      "source": "GitHub official documentation",
+      "verified_on": "2026-12-14",
+      "predictions": {
+        "logistic_with_protocol": {
+          "documentation_path": {
+            "score": 1.0,
+            "alarm": 1
+          },
+          "synthetic_empty_path": {
+            "score": 0.0036238078782942448,
+            "alarm": 0
+          },
+          "synthetic_root_slash": {
+            "score": 0.9966488943342853,
+            "alarm": 1
+          }
+        },
+        "logistic_without_protocol": {
+          "documentation_path": {
+            "score": 0.999999999999998,
+            "alarm": 1
+          },
+          "synthetic_empty_path": {
+            "score": 0.17465451132187018,
+            "alarm": 0
+          },
+          "synthetic_root_slash": {
+            "score": 0.9990880306323464,
+            "alarm": 1
+          }
+        },
+        "logistic_host_only": {
+          "documentation_path": {
+            "score": 0.26183282620848486,
+            "alarm": 0
+          },
+          "synthetic_empty_path": {
+            "score": 0.26183282620848486,
+            "alarm": 0
+          },
+          "synthetic_root_slash": {
+            "score": 0.26183282620848486,
+            "alarm": 0
+          }
+        }
+      },
+      "rule_result": {
+        "valid": true,
+        "level": 0,
+        "codes": []
+      }
+    }
+  ],
+  "limitations": [
+    "12 handpicked pages on 4 domain groups; no phishing examples",
+    "Shared domains or exact URLs may overlap earlier data; overlap is reported",
+    "Synthetic empty/root paths are paired feature diagnostics, not verified pages",
+    "No recall or population false-positive rate can be inferred",
+    "Model scores are not established calibrated phishing probabilities"
+  ]
+}
