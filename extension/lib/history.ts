@@ -40,10 +40,31 @@ export function toHistoryEntry(
   };
 }
 
+// No warnings < LOW < MEDIUM < HIGH.
+function riskRank(risk: RiskLevel | null): number {
+  return risk === null ? 0 : riskLevels.indexOf(risk) + 1;
+}
+
 /**
- * Puts the new check on top. The same site is kept once, so checking it
- * again only moves it up. A check of the address alone knows less than
- * a full page check, so it never replaces one.
+ * Joins two checks of the same site. One page of a site can be fine and
+ * another one dangerous, so the worse result stays. With the same result
+ * a full page check wins, because a check of the address alone knows less.
+ * The time is always the newest one.
+ */
+function keepWorse(old: HistoryEntry, entry: HistoryEntry): HistoryEntry {
+  const oldRank = riskRank(old.risk);
+  const newRank = riskRank(entry.risk);
+
+  const oldWins =
+    oldRank > newRank ||
+    (oldRank === newRank && old.checked === 'page' && entry.checked === 'address');
+
+  return oldWins ? { ...old, time: entry.time } : entry;
+}
+
+/**
+ * Puts the new check on top. The same site is kept once, with the worse
+ * of its results (see keepWorse).
  */
 export function addToHistory(
   history: readonly HistoryEntry[],
@@ -51,12 +72,10 @@ export function addToHistory(
   limit = HISTORY_LIMIT,
 ): HistoryEntry[] {
   const old = history.find((item) => item.site === entry.site);
-  if (old?.checked === 'page' && entry.checked === 'address') {
-    return [...history];
-  }
+  const top = old ? keepWorse(old, entry) : entry;
 
   const others = history.filter((item) => item.site !== entry.site);
-  return [entry, ...others].slice(0, limit);
+  return [top, ...others].slice(0, limit);
 }
 
 function isHistoryEntry(value: unknown): value is HistoryEntry {

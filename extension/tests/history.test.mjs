@@ -54,10 +54,53 @@ test("checking the same site again only moves it up", () => {
   assert.equal(history[0].risk, "HIGH");
 });
 
+const later = "2026-12-20T12:00:00.000Z";
+
 test("an address check does not replace a full page check", () => {
   const page = entry("https://a.example", "page", "HIGH");
-  const history = addToHistory([page], entry("https://a.example", "address", null));
-  assert.deepEqual(history, [page]);
+  const history = addToHistory([page], entry("https://a.example", "address", null, later));
+  assert.deepEqual(history, [{ ...page, time: later }]);
+});
+
+test("the worse result of a site stays when another page has no warnings", () => {
+  const history = addToHistory(
+    [entry("https://a.example", "page", "HIGH")],
+    entry("https://a.example", "page", null, later),
+  );
+  assert.deepEqual(history, [entry("https://a.example", "page", "HIGH", later)]);
+});
+
+test("a worse result replaces a better one", () => {
+  const history = addToHistory(
+    [entry("https://a.example", "page", "LOW")],
+    entry("https://a.example", "page", "MEDIUM", later),
+  );
+  assert.deepEqual(history, [entry("https://a.example", "page", "MEDIUM", later)]);
+});
+
+test("a worse address check replaces a better page check", () => {
+  const history = addToHistory(
+    [entry("https://a.example", "page", null)],
+    entry("https://a.example", "address", "MEDIUM", later),
+  );
+  assert.deepEqual(history, [entry("https://a.example", "address", "MEDIUM", later)]);
+});
+
+test("the same result from a page check replaces an address check", () => {
+  const history = addToHistory(
+    [entry("https://a.example", "address", "LOW")],
+    entry("https://a.example", "page", "LOW", later),
+  );
+  assert.deepEqual(history, [entry("https://a.example", "page", "LOW", later)]);
+});
+
+test("an older site moves to the top when checked again", () => {
+  const history = addToHistory(
+    [entry("https://b.example"), entry("https://a.example", "page", "HIGH")],
+    entry("https://a.example", "page", null, later),
+  );
+  assert.deepEqual(history.map(item => item.site), ["https://a.example", "https://b.example"]);
+  assert.equal(history[0].risk, "HIGH");
 });
 
 test("a full page check replaces an address check", () => {
