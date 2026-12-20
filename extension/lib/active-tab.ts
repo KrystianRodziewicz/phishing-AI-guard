@@ -3,6 +3,8 @@ import { browser } from 'wxt/browser';
 export interface ActiveTab {
   id: number;
   url: string;
+  /** True in an incognito window. Nothing from such a tab is saved. */
+  incognito: boolean;
 }
 
 /**
@@ -17,7 +19,7 @@ export async function getActiveTab(): Promise<ActiveTab | null> {
     return null;
   }
 
-  return { id: tab.id, url: tab.url };
+  return { id: tab.id, url: tab.url, incognito: tab.incognito };
 }
 
 /** True for normal web pages; false for chrome://, file://, about: etc. */

@@ -20,18 +20,19 @@ When you check an open tab, it also looks inside the page for:
 - hidden text that tries to give orders to AI assistants
 
 Every warning comes with a short explanation, and you get an overall risk: LOW, MEDIUM or HIGH.
+The popup also shows your recent checks, and you can clear them with one click.
 
 ## What we're still working on
 
 - an education mode that explains each warning in simple words
-- local history of checked pages
 - comparing our rules with an ML model
 
 ## What about privacy?
 
 We tried to make it read as little as possible.
 It gets access to a tab only after you click the extension icon.
-It never reads what you type into forms, it doesn't send anything and it doesn't save anything.
+It never reads what you type into forms and it doesn't send anything.
+The only thing it saves is the list of recent checks (only the site, like `https://shop.example`, the risk level and the time), in your browser only and never in incognito.
 We checked this ourselves, notes are in [privacy-audit.md](security-lab/privacy-audit.md).
 
 ## Testing attacks

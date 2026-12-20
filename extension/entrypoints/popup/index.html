@@ -58,6 +58,16 @@
         </button>
         <p id="address-error" role="alert" hidden></p>
       </form>
+
+      <!-- Saved only in this browser. Hidden while there is nothing saved. -->
+      <details id="history" hidden>
+        <summary>
+          <span class="title">Recent checks</span>
+          <svg class="chevron" aria-hidden="true"><use href="#chevron" /></svg>
+        </summary>
+        <ol id="history-list"></ol>
+        <button id="clear-history" type="button">Clear history</button>
+      </details>
     </main>
 
     <script type="module" src="./main.ts"></script>
