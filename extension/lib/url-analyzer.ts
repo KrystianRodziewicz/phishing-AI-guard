@@ -1,3 +1,7 @@
+import { matchAsciiLookalike } from "../../detection-ml/rules-ts/ascii-lookalikes.ts";
+import type { CharacterReplacement } from "../../detection-ml/rules-ts/ascii-lookalikes.ts";
+import { BRANDS } from "./brands.ts";
+
 export type TypoKind =
   | "substitution"
   | "transposition"
@@ -15,6 +19,7 @@ export interface Signal {
   brand?: string;
   matched_token?: string;
   typo_type?: TypoKind;
+  ascii_replacements?: CharacterReplacement[];
 }
 
 export interface AnalysisResult {
@@ -29,14 +34,6 @@ const NOTE =
   "This is only a first check of the address. " +
   "Signals do not prove phishing. " +
   "No signals does not mean the page is safe.";
-
-const BRANDS = [
-  {
-    token: "demobank",
-    name: "DemoBank",
-    officialDomains: ["demobank.example"]
-  }
-];
 
 export function typoKind(
   candidate: string,
@@ -91,6 +88,13 @@ export function typoKind(
 
 function analyzeBrand(host: string): Signal[] {
   const signals: Signal[] = [];
+  const tokens = host.split(/[.-]/).filter(Boolean);
+  // Punycode is not an ordinary ASCII label; do not digit-normalize its pieces.
+  const asciiTokens = new Set(
+    host.split(".")
+      .filter(label => !label.startsWith("xn--"))
+      .flatMap(label => label.split("-"))
+  );
 
   for (const brand of BRANDS) {
     const official = brand.officialDomains.some(
@@ -100,7 +104,7 @@ function analyzeBrand(host: string): Signal[] {
     // We skip only the brand rules. Other rules still run.
     if (official) continue;
 
-    if (host.includes(brand.token)) {
+    if (tokens.includes(brand.token)) {
       signals.push({
         code: "brand_name_outside_official_domain",
         brand: brand.name,
@@ -112,9 +116,23 @@ function analyzeBrand(host: string): Signal[] {
     }
 
     // This compares parts of the host. It does not find the main domain.
-    const tokens = host.split(/[.-]/).filter(Boolean);
-
     for (const token of tokens) {
+      const lookalike = asciiTokens.has(token)
+        ? matchAsciiLookalike(token, brand.token)
+        : null;
+      if (lookalike) {
+        signals.push({
+          code: "brand_typo_candidate",
+          brand: brand.name,
+          matched_token: token,
+          ascii_replacements: lookalike.replacements,
+          message:
+            "Part of the address resembles " + brand.name +
+            " using digits instead of letters. Check the real domain."
+        });
+        break;
+      }
+
       const kind = typoKind(token, brand.token);
       if (kind === null) continue;
 

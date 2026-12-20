@@ -14,6 +14,12 @@ It marks the part of the address that looks off, for example:
 - a real brand name stuck inside someone else's domain, like `demobank.example.evil.test`
 - `@` in the address, an IP address instead of a name, or plain HTTP
 
+The initial real-brand list covers PayPal, Allegro and InPost, alongside the fictional
+DemoBank fixture. It also checks ASCII lookalikes such as `p4yp4l.example`.
+The list is deliberately small and incomplete: warnings are reasons to check an
+address, not proof of phishing. Sources and matching limits are documented in
+[REAL_BRANDS.md](detection-ml/REAL_BRANDS.md).
+
 When you check an open tab, it also looks inside the page for:
 
 - password forms that send your password over HTTP, to another site or in the address
@@ -37,7 +43,9 @@ We checked this ourselves, notes are in [privacy-audit.md](security-lab/privacy-
 
 ## Testing attacks
 
-We only test on our own pages and on test domains (`.example`, `.test`). DemoBank is a made up bank.
+Attack examples use our own pages and reserved test domains (`.example`, `.test`).
+Official real-brand domains are also parsed as offline test strings; tests do not
+open those sites. DemoBank is a made up bank.
 We also tried to fool our own analyzer and wrote down where it fails:
 [evasion tests](security-lab/evasion-tests/README.md).
 

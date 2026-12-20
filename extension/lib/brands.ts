@@ -1,0 +1,14 @@
+export interface BrandDefinition {
+  readonly token: string;
+  readonly name: string;
+  readonly officialDomains: readonly string[];
+}
+
+// Small, manually maintained list; not a complete domain ownership registry.
+// Sources and limitations: detection-ml/REAL_BRANDS.md.
+export const BRANDS: readonly BrandDefinition[] = [
+  { token: "demobank", name: "DemoBank", officialDomains: ["demobank.example"] },
+  { token: "paypal", name: "PayPal", officialDomains: ["paypal.com"] },
+  { token: "allegro", name: "Allegro", officialDomains: ["allegro.pl"] },
+  { token: "inpost", name: "InPost", officialDomains: ["inpost.pl"] },
+];
