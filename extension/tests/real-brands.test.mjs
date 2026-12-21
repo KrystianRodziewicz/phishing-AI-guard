@@ -22,7 +22,7 @@ test("The curated list contains three distinct real brands with valid domains", 
 });
 
 for (const brand of realBrands) {
-  const domain = brand.officialDomains[0];
+  for (const domain of brand.officialDomains) {
   for (const host of [domain, "login." + domain, domain.toUpperCase() + "."]) {
     test("No brand warning on listed domain: " + host, () => {
       assert.deepEqual(brandSignals("https://" + host), []);
@@ -47,6 +47,7 @@ for (const brand of realBrands) {
       ["http_address", "userinfo_in_url"],
     );
   });
+  }
   test("Ignores " + brand.name + " in path, query and fragment", () => {
     assert.deepEqual(
       brandSignals("https://example.com/" + brand.token +
@@ -96,10 +97,10 @@ test("Official-domain exclusion applies only to its own brand", () => {
 
 for (const host of [
   "bookshop.example", "paypalobjects.com", "allegrogroup.com",
-  "inpostpay.pl", "myallegroblog.example", "p4yp4lextra.example",
+  "inpostpay.pl", "p4yp4lextra.example",
   "xn--p4yp4l-9za.example",
 ]) {
-  test("Does not flag an unrelated or embedded token: " + host, () => {
+  test("Does not flag a listed domain or an unrelated token: " + host, () => {
     assert.deepEqual(brandSignals("https://" + host), []);
   });
 }
@@ -110,3 +111,19 @@ test("Existing ordinary typo matching still works for a real brand", () => {
   assert.equal(signals[0].brand, "PayPal");
   assert.equal(signals[0].typo_type, "transposition");
 });
+
+for (const [host, brand] of [
+  ["paypallogin.example", "PayPal"],
+  ["securepaypal.example", "PayPal"],
+  ["allegrologin.example", "Allegro"],
+  ["secureinpost.example", "InPost"],
+  ["demobanklogin.example", "DemoBank"],
+  ["myallegroblog.example", "Allegro"],
+]) {
+  test("Preserves embedded-name detection: " + host, () => {
+    const signals = brandSignals("https://" + host);
+    assert.equal(signals.length, 1);
+    assert.equal(signals[0].brand, brand);
+    assert.equal(signals[0].code, "brand_name_outside_official_domain");
+  });
+}

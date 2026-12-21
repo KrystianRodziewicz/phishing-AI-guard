@@ -104,7 +104,7 @@ function analyzeBrand(host: string): Signal[] {
     // We skip only the brand rules. Other rules still run.
     if (official) continue;
 
-    if (tokens.includes(brand.token)) {
+    if (brand.token.length >= 6 && host.includes(brand.token)) {
       signals.push({
         code: "brand_name_outside_official_domain",
         brand: brand.name,

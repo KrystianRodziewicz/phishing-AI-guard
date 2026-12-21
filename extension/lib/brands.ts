@@ -8,7 +8,7 @@ export interface BrandDefinition {
 // Sources and limitations: detection-ml/REAL_BRANDS.md.
 export const BRANDS: readonly BrandDefinition[] = [
   { token: "demobank", name: "DemoBank", officialDomains: ["demobank.example"] },
-  { token: "paypal", name: "PayPal", officialDomains: ["paypal.com"] },
-  { token: "allegro", name: "Allegro", officialDomains: ["allegro.pl"] },
-  { token: "inpost", name: "InPost", officialDomains: ["inpost.pl"] },
+  { token: "paypal", name: "PayPal", officialDomains: ["paypal.com", "paypal.me", "paypalobjects.com"] },
+  { token: "allegro", name: "Allegro", officialDomains: ["allegro.pl", "allegro.cz", "allegrogroup.com"] },
+  { token: "inpost", name: "InPost", officialDomains: ["inpost.pl", "inpost.eu", "inpostpay.pl"] },
 ];

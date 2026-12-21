@@ -27,16 +27,19 @@ Being outside this list is a reason to check an address, not proof of phishing.
 ## Matching and limits
 
 - Parse the actual hostname using URL; ignore path, query and fragment for brand matching.
-- Match exact brand names only as whole dot/hyphen-separated tokens, rather than
-  anywhere inside a longer word. This also applies to the DemoBank fixture.
+- Preserve substring detection for exact brand names of at least six letters,
+  including concatenations such as `paypallogin` and `securepaypal`.
+  This also preserves the existing `demobanklogin` behavior.
 - Check those tokens for one ordinary typo or the limited ASCII replacements.
   At most one brand signal is emitted per brand.
 - For a listed domain and its dot-separated subdomains, skip only that brand's
   rules. HTTP, userinfo and other brands are still checked.
 - A hyphenated prefix or foreign domain appended after a listed domain does not
   qualify for that exemption.
-- Tokens must match in full. Embedded names, concatenated login suffixes, split
-  brand names and general Unicode confusables are outside this matcher's scope.
+- Ordinary typo and ASCII lookalike matching still require a complete hostname
+  token. Split brand names and general Unicode confusables remain outside scope.
+- Substring hints can also flag legitimate unrelated names such as
+  `myallegroblog.example`. They are review prompts, not confirmed impersonation.
 - Names of at least six ASCII letters are required by the PR #10 matcher.
 - The new digit matcher skips punycode labels instead of interpreting their
   hyphen-separated pieces as ASCII lookalikes. The older typo rules are unchanged.
@@ -57,3 +60,25 @@ Then in `extension`, run `npm ci`, `npm run compile` and `npm run build`.
 The tests cover real-brand official domains, suffix boundaries, other URL
 components, unchanged generic signals, ASCII replacements and popup highlighting.
 All attack examples are parsed as strings on reserved test domains; they are not opened.
+
+## Review update (2026-12-21)
+
+Expanded the listed domains to address the review of #24:
+
+| Brand | Added domains | First-party evidence |
+| --- | --- | --- |
+| PayPal | paypal.me | https://www.paypal.com/paypalme/ |
+| PayPal | paypalobjects.com | https://developer.paypal.com/payment-links-buttons/troubleshooting/ |
+| Allegro | allegro.cz | https://allegro.pl/regulamin/cz |
+| Allegro | allegrogroup.com | https://about.allegro.eu/static-files/f7ac322f-da6b-4db8-b9bc-664e019756fa (group reporting channel on whistleblowing.allegrogroup.com) |
+| InPost | inpost.eu | https://inpost.pl/en/about-inpost |
+| InPost | inpostpay.pl | https://inpost.pl/bezpieczenstwo-z-inpost (links to InPost Pay) |
+
+These entries remove only the corresponding brand-name hint. A PayPal.Me profile
+or marketplace seller can still be dishonest; a listed domain is not a guarantee
+about its user-generated content or transactions. Generic and page-level warnings
+remain active.
+
+Regression controls cover every listed domain, a subdomain, trailing-dot/case
+normalization, appended foreign domains, hyphenated suffix tricks and HTTP/userinfo.
+Historical reports and model files remain unchanged.
