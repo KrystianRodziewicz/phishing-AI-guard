@@ -1,8 +1,8 @@
 {
-  "name": "wxt-starter",
-  "version": "0.0.0",
+  "name": "phishing-ai-guard",
+  "version": "1.0.0",
   "private": true,
-  "description": "manifest.json description",
+  "description": "Checks web pages for signs of phishing, right in your browser.",
   "type": "module",
   "scripts": {
     "dev": "wxt",
