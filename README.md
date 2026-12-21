@@ -20,7 +20,7 @@ When you check an open tab, it also looks inside the page for:
 - hidden text that tries to give orders to AI assistants
 
 Every warning comes with a short explanation, and you get an overall risk: LOW, MEDIUM or HIGH.
-The popup also shows your recent checks, and you can clear them with one click.
+The popup also shows your recent checks (for each site the worst result it had), and you can clear them with one click.
 
 ## What we're still working on
 
