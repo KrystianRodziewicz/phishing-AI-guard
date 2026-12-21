@@ -7,6 +7,8 @@ import type {
 } from '../../../docs/analysis-contract.ts';
 import { getActiveTab, isWebPageUrl } from '../../lib/active-tab';
 import { getAddressView } from '../../lib/address-parts';
+import { getLesson } from '../../lib/education';
+import { loadLearnMode, saveLearnMode } from '../../lib/learn-mode';
 import type { CheckedPart, HistoryEntry } from '../../lib/history';
 import { clearHistory, loadHistory, saveCheck } from '../../lib/history-storage';
 import { getPageWarnings, mergeWarnings } from '../../lib/page-checks';
@@ -18,6 +20,7 @@ const output = document.querySelector<HTMLElement>('#result');
 const historyBox = document.querySelector<HTMLDetailsElement>('#history');
 const historyItems = document.querySelector<HTMLOListElement>('#history-list');
 const clearButton = document.querySelector<HTMLButtonElement>('#clear-history');
+const learnSwitch = document.querySelector<HTMLInputElement>('#learn-mode');
 
 if (
   !form ||
@@ -26,13 +29,15 @@ if (
   !output ||
   !historyBox ||
   !historyItems ||
-  !clearButton
+  !clearButton ||
+  !learnSwitch
 ) {
   throw new Error('Popup elements not found');
 }
 
 const historyPanel = historyBox;
 const historyList = historyItems;
+const learnToggle = learnSwitch;
 
 const addressInput = input;
 const addressError = error;
@@ -40,6 +45,12 @@ const resultPanel = output;
 
 // Goes up with every check. An older check that ends late is ignored.
 let currentCheck = 0;
+
+// When on, every warning gets a short lesson from security-lab.
+let learnMode = false;
+
+// The result on screen, so it can be drawn again when learn mode changes.
+let shown: { result: AnalysisSuccess; note?: string } | null = null;
 
 // Asked once. Also tells if the popup is in an incognito window.
 const openTab = getActiveTab();
@@ -151,6 +162,23 @@ function createVerdict(result: AnalysisSuccess): HTMLElement {
   return verdict;
 }
 
+function createLesson(code: string): HTMLElement | null {
+  const lesson = getLesson(code);
+  if (!lesson) return null;
+
+  const box = document.createElement('div');
+  box.className = 'lesson';
+  box.append(
+    createText('p', 'lesson-label', 'What it means'),
+    createText('p', '', lesson.whatItMeans),
+    createText('p', 'lesson-label', 'How to check'),
+    createText('p', '', lesson.howToCheck),
+    createText('p', 'lesson-label', 'Example'),
+    createText('p', 'example', lesson.example),
+  );
+  return box;
+}
+
 function createRow(warning: AnalysisWarning): HTMLElement {
   const row = document.createElement('details');
   const title = document.createElement('summary');
@@ -165,23 +193,34 @@ function createRow(warning: AnalysisWarning): HTMLElement {
   );
 
   row.append(title, createText('p', 'explanation', warning.explanation));
+
+  const lesson = learnMode ? createLesson(warning.code) : null;
+  if (lesson) row.append(lesson);
+
   return row;
 }
 
 function showResult(result: AnalysisSuccess, note?: string): void {
+  shown = { result, note };
   const header = document.createElement('header');
   header.append(...createAddress(result), createVerdict(result));
   if (note) header.append(createText('p', 'note', note));
 
+  // Brand warnings normally sit next to the risk level. In learn mode they
+  // get a row too, so their lesson has a place.
   const rows = result.warnings
-    .filter((warning) => getBrandNote(warning) === null)
+    .filter((warning) => learnMode || getBrandNote(warning) === null)
     .sort((a, b) => riskOrder[a.severity] - riskOrder[b.severity])
     .map(createRow);
+
+  // In learn mode the most serious warning opens on its own.
+  if (learnMode && rows[0] instanceof HTMLDetailsElement) rows[0].open = true;
 
   resultPanel.replaceChildren(header, ...rows);
 }
 
 function showMessage(title: string, text: string): void {
+  shown = null;
   const header = document.createElement('header');
   header.append(
     createText('p', 'verdict risk', title),
@@ -308,6 +347,24 @@ clearButton.addEventListener('click', () => {
 
 loadHistory()
   .then(showHistory)
+  .catch(() => {});
+
+function setLearnMode(on: boolean): void {
+  learnMode = on;
+  learnToggle.checked = on;
+  if (shown) showResult(shown.result, shown.note);
+}
+
+learnToggle.addEventListener('change', () => {
+  setLearnMode(learnToggle.checked);
+  saveLearnMode(learnToggle.checked).catch(() => {});
+});
+
+loadLearnMode()
+  .then((on) => {
+    // The user may have clicked the switch before the setting loaded.
+    if (on && !learnMode) setLearnMode(true);
+  })
   .catch(() => {});
 
 checkOpenTab().catch(() => {

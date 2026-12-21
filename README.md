@@ -24,7 +24,6 @@ The popup also shows your recent checks (for each site the worst result it had),
 
 ## What we're still working on
 
-- an education mode that explains each warning in simple words
 - comparing our rules with an ML model
 
 ## What about privacy?
@@ -51,6 +50,9 @@ npm run build
 
 Then open `chrome://extensions`, turn on Developer mode, click "Load unpacked"
 and pick the `extension/.output/chrome-mv3` folder.
+
+Want to learn how to spot phishing yourself? Turn on **Learn mode** at the bottom of the popup.
+Every warning then explains what it means, how to check it and shows an example.
 
 To run the tests:
 

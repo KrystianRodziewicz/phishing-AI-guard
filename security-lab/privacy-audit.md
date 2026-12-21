@@ -19,7 +19,7 @@ One thing needs fixing: a script on Google pages that we don't need.
 | Access to all pages (`host_permissions`, `<all_urls>`)? | no | manifest |
 | Does it read passwords or form values? | no | see the next table |
 | Does it send anything? | no | no `fetch`, `XMLHttpRequest`, `sendBeacon` or `WebSocket` in our code |
-| Does it save anything? | only the last 20 checks: protocol and host (no path, because tokens can be there, e.g. `/reset-password/abc123`), risk level and time, in `storage.local` of this browser; nothing in incognito; "Clear history" deletes them | `extension/lib/history.ts` |
+| Does it save anything? | only the last 20 checks: protocol and host (no path, because tokens can be there, e.g. `/reset-password/abc123`), risk level and time, in `storage.local` of this browser; nothing in incognito; "Clear history" deletes them. Also the on/off state of Learn mode | `extension/lib/history.ts` |
 | Can text from a page put HTML into the popup? | no | page text goes through `textContent`, the popup does not use `innerHTML` |
 | Does it run on a page without a click? | no, except point 1 below | `activeTab` works only after you open the extension |
 
