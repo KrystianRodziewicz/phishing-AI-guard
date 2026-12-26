@@ -58,6 +58,10 @@ signal: Signal, hostname: string | null, index: number,
   if (signal.typo_type) {
     details.typoType = signal.typo_type;
   }
+  if (signal.ascii_replacements) {
+    details.matchMethod = "ascii_lookalike";
+    details.replacements = JSON.stringify(signal.ascii_replacements);
+  }
 
   return {
     code: signal.code,
