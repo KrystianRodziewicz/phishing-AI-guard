@@ -116,7 +116,7 @@ function getBrandNote(warning: AnalysisWarning): string | null {
 
   switch (warning.code) {
     case 'brand_name_outside_official_domain':
-      return `not a ${brand} domain`;
+      return `not an official ${brand} domain`;
     case 'brand_typo_candidate':
       return `looks like ${brand}, check the spelling`;
     default:
