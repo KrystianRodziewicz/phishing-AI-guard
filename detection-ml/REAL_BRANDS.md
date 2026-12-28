@@ -82,3 +82,21 @@ remain active.
 Regression controls cover every listed domain, a subdomain, trailing-dot/case
 normalization, appended foreign domains, hyphenated suffix tricks and HTTP/userinfo.
 Historical reports and model files remain unchanged.
+
+## Country-domain update (2026-12-27)
+
+Added six domains after reported false positives on official services:
+
+| Brand | Added domains | First-party evidence |
+| --- | --- | --- |
+| Allegro | allegrolokalnie.pl | [Allegro Help links to Allegro Lokalnie](https://allegro.pl/pomoc/dla-kupujacych/zakupy-na-allegro-lokalnie/jak-kupowac-w-ogloszeniach-na-allegro-lokalnie-0KBgn0eejH8) |
+| Allegro | allegro.eu, allegro.sk, allegro.hu | [Corporate site on about.allegro.eu and country platforms](https://about.allegro.eu/who-we-are/) |
+| InPost | inpost.it, inpost.co.uk | [Group site links to Italy and UK](https://inpost.eu/) |
+
+These additions use the existing exact-domain or dot-separated-subdomain check.
+They do not change warning levels or exempt other signals. Regression tests cover
+all listed roots and subdomains, case/trailing-dot normalization, foreign suffixes,
+hyphenated prefixes and HTTP/userinfo. The six reported cases also pass through the
+result adapter, including deceptive URLs that place the listed name in userinfo.
+All test URLs are parsed offline. No site reputation or ownership lookup runs in
+the extension, and the list still needs manual maintenance.

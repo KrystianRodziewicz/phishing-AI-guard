@@ -8,6 +8,23 @@ import { getAddressView } from "../lib/address-parts.ts";
 const realBrands = BRANDS.filter(brand => brand.token !== "demobank");
 const brandSignals = url => analyzeUrl(url).signals.filter(s => s.brand);
 
+for (const domain of [
+  "allegrolokalnie.pl", "allegro.eu", "allegro.sk", "allegro.hu",
+  "inpost.it", "inpost.co.uk",
+]) {
+  test("Reported official-domain false positive stays fixed: " + domain, () => {
+    const official = analyzeUrlResult("https://" + domain + "/login");
+    assert.equal(official.ok, true);
+    assert.deepEqual(official.warnings, []);
+
+    // The listed name in userinfo must not exempt the actual foreign host.
+    const deceptive = analyzeUrlResult("https://" + domain + "@" + domain + ".evil.test/login");
+    assert.equal(deceptive.ok, true);
+    assert.ok(deceptive.warnings.some(w => w.code === "brand_name_outside_official_domain"));
+    assert.ok(deceptive.warnings.some(w => w.code === "userinfo_in_url"));
+  });
+}
+
 test("The curated list contains three distinct real brands with valid domains", () => {
   assert.equal(realBrands.length, 3);
   assert.equal(new Set(BRANDS.map(b => b.token)).size, BRANDS.length);
